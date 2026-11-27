@@ -122,6 +122,32 @@ MATCH → 漏网之鱼
 
 ### 4.3 直连目标统一用 `DIRECT`
 
+### 4.4 学术期刊直连
+
+Web of Science、ScienceDirect 等出版平台在多数网络下直连更快，且经机房 IP 访问容易触发出版商的风控/验证码。因此单独设一个分组：
+
+```yaml
+- {name: 学术期刊, type: select, proxies: [DIRECT, 默认代理, 美国故转, 全部自动]}
+```
+
+默认选中 `DIRECT`，命中以下域名的流量直连：
+
+```
+webofscience.com / webofknowledge.com / clarivate.com
+sciencedirect.com / elsevier.com / scopus.com
+springer.com / springernature.com / nature.com / biomedcentral.com
+wiley.com / tandfonline.com / sagepub.com / oup.com / cambridge.org
+ieee.org / acm.org / jstor.org / proquest.com / ebscohost.com
+ncbi.nlm.nih.gov / nih.gov / arxiv.org
+researchgate.net / semanticscholar.org / ssrn.com / dimensions.ai / endnote.com
+```
+
+**注意**：Google Scholar（`scholar.google.com`）**不在列表内**，它必须走代理；确有需要可以加进去，但直连会打不开。
+
+如果某个站点直连不通（例如学校要求校园网 IP 才能访问 Web of Science），在客户端面板把「学术期刊」组切到「默认代理」即可，不用改配置。
+
+
+
 订阅的 `proxies` 段会被 sublinkX 整体覆盖，自定义的 `直连` 节点会丢，所以规则里一律写内置的 `DIRECT`。
 
 ---
@@ -296,6 +322,7 @@ curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
 ## 12. 变更记录
 
 - **2026-11-27**
+  - 新增「学术期刊」分组（默认直连，28 条域名规则），覆盖 Web of Science、ScienceDirect、Springer、Wiley、IEEE、PubMed、arXiv 等
   - `config.yaml` 改名为 `sublinkx-template.yaml`，两份文件顶部加用途标记
   - README 增加「快速选择」说明
 - **2026-11-26**

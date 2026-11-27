@@ -117,6 +117,7 @@ proxy-groups:
   - {name: Microsoft, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/microsoft.png"}
   - {name: OneDrive, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/onedrive.png"}
   - {name: Apple, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/apple.png"}
+  - {name: 学术期刊, type: select, proxies: [DIRECT, 默认代理, 美国故转, 全部自动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/final.png"}
   - {name: 漏网之鱼, type: select, proxies: [默认代理, 美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/final.png"}
   - {name: 美国手动, type: select, proxies: [], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/flag/corner/usa.png"}
   - {name: 美国故转, type: fallback, proxies: [], interval: 300, lazy: true, url: 'https://www.gstatic.com/generate_204', icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/failover.png"}
@@ -146,6 +147,35 @@ rules:
   - RULE-SET,usd_domain,Wallet
   - RULE-SET,steamcn_domain,DIRECT
   - RULE-SET,steam_domain,Steam
+  # ---- 学术期刊：默认直连；个别站点不通时，在面板把「学术期刊」组切到默认代理 ----
+  - DOMAIN-SUFFIX,webofscience.com,学术期刊
+  - DOMAIN-SUFFIX,webofknowledge.com,学术期刊
+  - DOMAIN-SUFFIX,clarivate.com,学术期刊
+  - DOMAIN-SUFFIX,sciencedirect.com,学术期刊
+  - DOMAIN-SUFFIX,elsevier.com,学术期刊
+  - DOMAIN-SUFFIX,scopus.com,学术期刊
+  - DOMAIN-SUFFIX,springer.com,学术期刊
+  - DOMAIN-SUFFIX,springernature.com,学术期刊
+  - DOMAIN-SUFFIX,nature.com,学术期刊
+  - DOMAIN-SUFFIX,biomedcentral.com,学术期刊
+  - DOMAIN-SUFFIX,wiley.com,学术期刊
+  - DOMAIN-SUFFIX,tandfonline.com,学术期刊
+  - DOMAIN-SUFFIX,sagepub.com,学术期刊
+  - DOMAIN-SUFFIX,oup.com,学术期刊
+  - DOMAIN-SUFFIX,cambridge.org,学术期刊
+  - DOMAIN-SUFFIX,ieee.org,学术期刊
+  - DOMAIN-SUFFIX,acm.org,学术期刊
+  - DOMAIN-SUFFIX,jstor.org,学术期刊
+  - DOMAIN-SUFFIX,proquest.com,学术期刊
+  - DOMAIN-SUFFIX,ebscohost.com,学术期刊
+  - DOMAIN-SUFFIX,ncbi.nlm.nih.gov,学术期刊
+  - DOMAIN-SUFFIX,nih.gov,学术期刊
+  - DOMAIN-SUFFIX,arxiv.org,学术期刊
+  - DOMAIN-SUFFIX,researchgate.net,学术期刊
+  - DOMAIN-SUFFIX,semanticscholar.org,学术期刊
+  - DOMAIN-SUFFIX,ssrn.com,学术期刊
+  - DOMAIN-SUFFIX,dimensions.ai,学术期刊
+  - DOMAIN-SUFFIX,endnote.com,学术期刊
   - RULE-SET,cn!_domain,默认代理
   - RULE-SET,google_ip,Google
   - RULE-SET,apple_ip,Apple
