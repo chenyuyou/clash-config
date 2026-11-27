@@ -5,11 +5,20 @@
 
 ---
 
+## 0. 快速选择
+
+| 你要做什么 | 用哪个文件 |
+|---|---|
+| **粘贴进 sublinkX** 生成订阅 | **`sublinkx-template.yaml`** |
+| 直接导入客户端 / 自建订阅托管 | `mihomo.yaml`（先填 `proxy-providers.SUB.url`） |
+
+> 只有 `sublinkx-template.yaml` 适合粘贴进 sublinkX；把 `mihomo.yaml` 粘进去，节点不会被注入，且 `proxy-providers` 段会被忽略。
+
 ## 1. 文件说明
 
 | 文件 | 用途 | 节点来源 |
 |---|---|---|
-| `config.yaml` | **sublinkX 模板**（主用）。粘贴到 sublinkX 后台的「自定义 Clash 配置」 | 由 sublinkX 覆盖写入 `proxies` |
+| `sublinkx-template.yaml` | **sublinkX 模板**（主用）。粘贴到 sublinkX 后台的「自定义 Clash 配置」 | 由 sublinkX 覆盖写入 `proxies` |
 | `mihomo.yaml` | 独立订阅版。直接把 `proxy-providers.SUB.url` 换成机场订阅地址 | `proxy-providers` 拉取 |
 
 两份文件的分组、规则、DNS 设计完全一致，差异只在节点注入方式。
@@ -142,7 +151,7 @@ proxy-groups:
   - {name: 美国故转, type: fallback, include-all: true, filter: "..."}
 ```
 
-**sublinkX 版（`config.yaml`）**
+**sublinkX 版（`sublinkx-template.yaml`）**
 
 sublinkX 的处理逻辑（源码 `node/clash.go` 的 `DecodeClash`）：
 
@@ -218,7 +227,7 @@ dns.ipv6: false      # DNS：不返回 AAAA，应用不会主动尝试 v6
 ### 9.1 sublinkX（主用方式）
 
 1. sublinkX 后台 → 模板管理 → 新建/编辑 Clash 模板
-2. 粘贴 `config.yaml` 全文，保存
+2. 粘贴 `sublinkx-template.yaml` 全文，保存
 3. 订阅设置里选择该模板，输出格式 **Clash**
 4. 把生成的订阅链接分别导入三台设备
 
@@ -286,6 +295,9 @@ curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
 
 ## 12. 变更记录
 
+- **2026-11-27**
+  - `config.yaml` 改名为 `sublinkx-template.yaml`，两份文件顶部加用途标记
+  - README 增加「快速选择」说明
 - **2026-11-26**
   - 初始版本：美国单区分组、DNS 明文优先 + DoH 兜底、封海外 QUIC、IPv6 REJECT 兜底
   - 面向 sublinkX 适配：`proxies: ~` + 组内不写 `include-all`/`filter`
