@@ -1,0 +1,292 @@
+# Clash / mihomo 订阅配置
+
+一套面向 **sublinkX** 的 Clash 配置，同时提供可直接当订阅使用的独立版本。
+目标：三台设备（OpenWrt + OpenClash、macOS + Clash Verge、手机 + Clash Mi）共用同一份节点、分组、规则与 DNS 逻辑，只需维护一次。
+
+---
+
+## 1. 文件说明
+
+| 文件 | 用途 | 节点来源 |
+|---|---|---|
+| `config.yaml` | **sublinkX 模板**（主用）。粘贴到 sublinkX 后台的「自定义 Clash 配置」 | 由 sublinkX 覆盖写入 `proxies` |
+| `mihomo.yaml` | 独立订阅版。直接把 `proxy-providers.SUB.url` 换成机场订阅地址 | `proxy-providers` 拉取 |
+
+两份文件的分组、规则、DNS 设计完全一致，差异只在节点注入方式。
+
+---
+
+## 2. 为什么不写设备级字段
+
+订阅会同时喂给三个客户端，端口、TUN、控制器的默认值各不相同：
+
+- OpenClash 默认也占 7890，写死 `mixed-port` 会撞端口
+- TUN 由各客户端自己的开关管理，订阅里写 `tun` 会被覆盖甚至冲突
+- `external-controller` / `secret` 是每台设备本地的，写进订阅会随链接分发给所有人
+
+因此订阅里**只保留通用部分**：
+
+```
+proxy-providers / proxies
+dns
+sniffer
+proxy-groups
+rules
+rule-providers
+```
+
+---
+
+## 3. DNS 设计
+
+### 3.1 模式
+
+- `enhanced-mode: fake-ip`，`fake-ip-range: 198.18.0.0/16`
+- 客户端拿到的 198.18.x 只是占位，真实解析发生在内核里，本地不缓存真实结果
+
+### 3.2 fake-ip 例外
+
+`fake-ip-filter` 里放了国内域名规则集与局域网域名，这些**不分配 fake-ip**，直接返回真实地址：
+
+```
+rule-set:cn_domain / private_domain / microsoftcn_domain / applecn_domain / steamcn_domain
+*.lan  *.local  *.arpa  localhost.*  ntp.*  time.*
+```
+
+效果：国内域名拿到真实 IP，连接按 IP 规则直连；国外域名拿 fake-ip，按域名规则走代理。
+
+### 3.3 上游解析器
+
+```yaml
+default-nameserver: [119.29.29.29, 114.114.114.114]      # 自举用，必须是纯 IP
+direct-nameserver:  [119.29.29.29, 114.114.114.114]
+proxy-server-nameserver: [119.29.29.29, 114.114.114.114]
+nameserver:
+  - "https://8.8.8.8/dns-query#默认代理"                  # 国外：DoH 经代理
+nameserver-policy:
+  "rule-set:cn_domain,...":                               # 国内：明文优先，DoH 兜底
+    - 119.29.29.29
+    - 114.114.114.114
+    - https://dns.alidns.com/dns-query
+    - https://doh.pub/dns-query
+  "rule-set:fakeipfilter_!cn":
+    - "https://8.8.8.8/dns-query#默认代理&disable-qtype-65=true"
+```
+
+**关键点：`nameserver-policy` 的优先级高于 `direct-nameserver`。**
+早期在 `direct-nameserver` 里改国内 DNS 却不生效，就是因为 policy 仍然指向 DoH。
+
+### 3.4 为什么国内用明文而不是 DoH
+
+实测部分网络对公网 DoH（443）做了阻断：TCP 能连上，TLS/HTTP 无返回；`223.5.5.5` 的 UDP 53 也不通，只有 `119.29.29.29` / `114.114.114.114` 可用。
+
+所以国内解析采用**明文优先 + DoH 兜底**：
+
+- 在家用宽带（DoH 被阻断）：明文立即响应
+- 在手机流量或其他网络（DoH 可用）：明文和 DoH 都能用
+
+---
+
+## 4. 分流规则设计
+
+### 4.1 顺序原则：域名优先，IP 兜底
+
+```
+AND,(cn!_domain),(DST-PORT,443),(NETWORK,UDP) → REJECT   # 封海外 QUIC
+private_ip / private_domain → DIRECT
+ai / youtube / google / github / onedrive / microsoft / apple / telegram / tiktok / netflix / wallet / steam → 对应分组
+cn!_domain → 默认代理
+google_ip / apple_ip / telegram_ip / netflix_ip → 对应分组
+cn_ip → DIRECT
+IP-CIDR6 fc00::/7 → DIRECT
+IP-CIDR6 ::/0 → REJECT
+MATCH → 漏网之鱼
+```
+
+- 带域名的连接在域名阶段就完成分流，IP 规则只服务**没有域名的纯 IP 连接**
+- Telegram / Netflix 等都有自己的域名规则，排在 `cn!_domain` 之前，不会被截胡
+- 把 `cn!_domain` 挪到 IP 规则之后没有收益，反而会让 IP 规则对域名连接多做一次解析
+
+### 4.2 为什么封海外 QUIC
+
+`UDP 443` 的 HTTP/3 部分节点不支持转发，容易出现"网络时好时坏"。在规则最前面直接 REJECT，强制浏览器回退 TCP，行为稳定。国内站点的 QUIC 不受影响。
+
+### 4.3 直连目标统一用 `DIRECT`
+
+订阅的 `proxies` 段会被 sublinkX 整体覆盖，自定义的 `直连` 节点会丢，所以规则里一律写内置的 `DIRECT`。
+
+---
+
+## 5. 分组设计
+
+### 5.1 只有美国出口
+
+实际节点全部从同一美国机房出口（拿到的 IP 属同一 AS）。节点名里的「港/日/台/澳」是机场的标签，不代表真实落地，因此：
+
+- 只保留美国相关分组，删除港/日/台/新等空组
+- US 过滤正则里额外包含「澳」，否则这些节点进不了美国组
+
+### 5.2 不含「直连」
+
+所有选择器都不提供 `直连` 选项：
+
+- 节点全挂时连接直接失败，而不是静默直连泄露真实 IP
+- 排障需要直连时，用客户端里的 `DIRECT`（`延迟辅助` 组保留了它）
+
+### 5.3 两种节点注入方式
+
+**独立版（`mihomo.yaml`）**
+
+```yaml
+proxy-groups:
+  - {name: 美国故转, type: fallback, include-all: true, filter: "..."}
+```
+
+**sublinkX 版（`config.yaml`）**
+
+sublinkX 的处理逻辑（源码 `node/clash.go` 的 `DecodeClash`）：
+
+1. 把模板 YAML 解析成 map
+2. `config["proxies"] = 解析出的节点列表`（覆盖模板里的值）
+3. 把所有节点名**追加**到每个非 relay 组的 `proxies` 列表末尾
+
+因此 sublinkX 版：
+
+- 节点段写 `proxies: ~`
+- 各组不需要 `include-all` / `filter`，节点由程序追加
+
+---
+
+## 6. IPv6 策略
+
+### 6.1 配置层
+
+```yaml
+ipv6: false          # 顶层：不做 v6 出站
+dns.ipv6: false      # DNS：不返回 AAAA，应用不会主动尝试 v6
+```
+
+规则层保留兜底：
+
+```yaml
+- IP-CIDR6,fc00::/7,DIRECT,no-resolve
+- IP-CIDR6,::/0,REJECT,no-resolve
+```
+
+### 6.2 客户端能力差异
+
+- **Clash Verge**：`tun.inet6-address` 不会传给内核（已实测：日志里 IPv6 地址列表为空），因此**无法接管 v6**。`ipv6` 开关由应用设置控制，Merge 里写无效。
+- **OpenClash / Clash Mi**：直接读配置，`inet6-address` 可生效。
+- 在没有 v6 接管能力的客户端上，v6 流量会从物理网卡直出。**最稳妥的做法是在路由器关闭 IPv6**。
+
+---
+
+## 7. 防泄露设计
+
+### 7.1 已覆盖
+
+| 机制 | 作用 |
+|---|---|
+| TUN + 全量 IPv4 路由 | 所有公网 IPv4 进内核判断，不依赖应用是否读系统代理 |
+| `dns-hijack: any:53` | 53 端口查询全部交给内核，包括不读系统代理的 CLI |
+| fake-ip | 本地不缓存真实解析结果 |
+| 国外 DNS 走代理 DoH | 本地 DNS 看不到海外域名查询 |
+| 封海外 QUIC | 避免 UDP 443 绕过 TCP 代理 |
+| 无 AAAA / 无全局 v6 | 消除 IPv6 旁路 |
+
+### 7.2 已知残留风险（配置无法消除）
+
+1. **共用机房 IP**：所有节点同一出口，容易被风控识别为代理。这不是"泄露"，是"被识别"，只能通过独享/住宅 IP 改善。
+2. **WebRTC STUN**：浏览器发起 STUN 时，如果目标 IP 命中 `cn_ip → DIRECT`，会从物理网卡直出，对端看到真实 IP。需要在浏览器关闭非代理 UDP（Chrome 策略 `WebRtcIPHandlingPolicy=disable_non_proxied_udp` 或扩展）。
+3. **应用自带 DoH / HTTPDNS**：不做 53 查询，绕过 DNS 策略。连接仍会进 TUN 按 IP 规则走，但不享受域名分流。
+4. **账号层面的地区判定**：某些 Google 服务按账号国家判定，与出口 IP 无关。
+
+---
+
+## 8. 各客户端设置
+
+| 客户端 | 必须确认的开关 |
+|---|---|
+| Clash Verge | 设置 → Clash 设置 → **DNS 覆写：关闭**；TUN 打开；**IPv6：关闭**（应用设置里，Merge 无效） |
+| OpenClash | 全局设置 → **自定义 DNS：使用配置**；透明代理/TUN 按需 |
+| Clash Mi | 直接导入订阅即可 |
+
+---
+
+## 9. 部署
+
+### 9.1 sublinkX（主用方式）
+
+1. sublinkX 后台 → 模板管理 → 新建/编辑 Clash 模板
+2. 粘贴 `config.yaml` 全文，保存
+3. 订阅设置里选择该模板，输出格式 **Clash**
+4. 把生成的订阅链接分别导入三台设备
+
+> sublinkX 的模板存在容器 `/app/template`，README 提示"需要备份的就是 db 和 template"，改完记得备份该目录。
+
+### 9.2 独立订阅方式
+
+1. 把 `mihomo.yaml` 中 `proxy-providers.SUB.url` 换成真实机场订阅地址
+2. 放到自建订阅服务或直接导入客户端
+
+---
+
+## 10. 验证 RUNBOOK
+
+### 10.1 客户端加载后
+
+```bash
+# 国内：应返回真实 IP（不是 198.18.x）
+nslookup www.baidu.com
+
+# 国内访问：应在 200ms 内
+curl -o /dev/null -s -w '%{http_code} %{time_total}\n' https://www.baidu.com/
+
+# 出口：应为节点所在国家
+curl -s https://ipinfo.io/json | grep -E '"ip"|"country"'
+
+# 规则数 / 规则集是否加载
+curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/rules | head
+```
+
+### 10.2 分流是否生效
+
+```bash
+curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
+ | jq -r '.connections[] | [.metadata.host, .rulePayload, (.chains|join("<-"))] | @tsv'
+```
+
+预期：
+
+- 国内域名 → `cn_ip` → `DIRECT`
+- 国外域名 → `google_domain` / `ai_domain` / `MATCH` → 节点
+
+### 10.3 泄露自检
+
+| 项目 | 预期 |
+|---|---|
+| `ipleak.net` IP | 节点所在国家 |
+| `ipleak.net` DNS | 与节点地区一致，不出现国内运营商 DNS |
+| `browserleaks.com/webrtc` | 不出现真实公网 IP |
+| `test-ipv6.com` | 未检测到 IPv6 |
+
+---
+
+## 11. 常见故障排查
+
+| 现象 | 排查方向 |
+|---|---|
+| 国内网站打不开 / 解析失败 | DNS 的 `nameserver-policy` 是否仍指向被封的 DoH |
+| 分组为空 | sublinkX 是否把节点写进了 `proxies`；组名过滤正则是否匹配节点命名 |
+| 规则集加载失败（`ruleCount=0`） | 客户端网络拉不到 GitHub raw，换镜像源 |
+| 客户端报 YAML 解析错误 | 检查粘贴是否引入乱码；`proxies: ~` 是否被误改 |
+| 某些国内站变慢 | 是否给 IP 规则加了 `no-resolve`，导致不在 `cn_domain` 的域名无法命中 `cn_ip` |
+
+---
+
+## 12. 变更记录
+
+- **2026-11-26**
+  - 初始版本：美国单区分组、DNS 明文优先 + DoH 兜底、封海外 QUIC、IPv6 REJECT 兜底
+  - 面向 sublinkX 适配：`proxies: ~` + 组内不写 `include-all`/`filter`
+  - 移除选择器中的「直连」，移除 `route-exclude-address-set`，移除 DoH 的 ECS 参数
