@@ -134,7 +134,7 @@ MATCH → 漏网之鱼
 rule-providers:
   academic:
     type: http
-    behavior: domain
+    behavior: classical      # 用 classical + DOMAIN-SUFFIX，domain 行为是精确匹配
     format: text
     url: "https://raw.githubusercontent.com/chenyuyou/clash-config/main/rules/academic.txt"
     path: ./rules/academic.txt
@@ -328,6 +328,8 @@ curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
 
 ## 12. 变更记录
 
+- **2026-11-28（修订）**
+  - 学术列表改为 classical 格式（`DOMAIN-SUFFIX,xxx`）：实测 `behavior: domain` 只精确匹配，`www.` 子域不会命中
 - **2026-11-28**
   - 仓库转为公开，新增 `rules/academic.txt`（100+ 条学术域名）
   - 学术规则改为 rule-provider 拉取，不再内联
