@@ -1,0 +1,122 @@
+# 学术期刊 / 文献数据库 直连列表
+# 格式：一行一个裸域名，mihomo 的 behavior:domain 会自动匹配其所有子域
+# 用途：命中本列表的流量交给「学术期刊」分组
+#   - 校园网模式：该分组默认 DIRECT（用学校 IP 登录数据库）
+#   - 校外模式：该分组默认 默认代理
+# 维护：直接改本文件并 push，客户端会按 interval 自动更新
+# 注意：Google Scholar（scholar.google.com）不在本列表，需走代理
+
+# ---- 索引与聚合平台 ----
+webofscience.com
+webofknowledge.com
+clarivate.com
+clarivate.cn
+scopus.com
+dimensions.ai
+openalex.org
+crossref.org
+doi.org
+semanticscholar.org
+researchgate.net
+ssrn.com
+
+# ---- 出版商 ----
+sciencedirect.com
+elsevier.com
+springer.com
+springernature.com
+nature.com
+biomedcentral.com
+wiley.com
+tandfonline.com
+sagepub.com
+oup.com
+cambridge.org
+science.org
+cell.com
+nejm.org
+jamanetwork.com
+thelancet.com
+bmj.com
+plos.org
+pnas.org
+
+# ---- 学会与专业库 ----
+ieee.org
+acm.org
+aip.org
+aps.org
+asme.org
+ascelibrary.org
+astm.org
+ams.org
+acs.org
+rsc.org
+iop.org
+spiedigitallibrary.org
+
+# ---- 医学与预印本 ----
+ncbi.nlm.nih.gov
+nih.gov
+europepmc.org
+cochranelibrary.com
+clinicaltrials.gov
+arxiv.org
+biorxiv.org
+medrxiv.org
+
+# ---- 文献管理 ----
+zotero.org
+mendeley.com
+endnote.com
+overleaf.com
+
+# ---- 国内数据库（本就直连，列在此处便于统一管理）----
+cnki.net
+wanfangdata.com.cn
+cqvip.com
+aiaa.org
+annualreviews.org
+asm.org
+blackwell-synergy.com
+cabdirect.org
+cas.org
+csiro.au
+deepdyve.com
+ebscohost.com
+els-cdn.com
+emerald.com
+engineeringvillage.com
+icevirtuallibrary.com
+imf.org
+jbc.org
+jhu.edu
+jstor.org
+karger.com
+libguides.com
+madsrevolution.net
+mdpi.com
+mpg.de
+myilibrary.com
+oecd-ilibrary.org
+optica.org
+osapublishing.org
+ovid.com
+oxfordartonline.com
+oxfordbibliographies.com
+oxfordmusiconline.com
+pkulaw.com
+proquest.com
+readcube.com
+sci-hub.tw
+sciencemag.org
+scitation.org
+siam.org
+springerlink.com
+un.org
+uni-bielefeld.de
+wanfangdata.com
+westlaw.com
+westlawchina.com
+worldbank.org
+worldscientific.com

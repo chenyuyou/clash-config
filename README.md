@@ -9,17 +9,21 @@
 
 | 你要做什么 | 用哪个文件 |
 |---|---|
-| **粘贴进 sublinkX** 生成订阅 | **`sublinkx-template.yaml`** |
-| 直接导入客户端 / 自建订阅托管 | `mihomo.yaml`（先填 `proxy-providers.SUB.url`） |
+| **在校园网**（要用学校 IP 登录数据库） | **`sublinkx-campus.yaml`** |
+| **在校外 / 家里** | **`sublinkx-offcampus.yaml`** |
+| 直接导入客户端 / 自建托管 | `mihomo.yaml`（先填 `proxy-providers.SUB.url`） |
 
-> 只有 `sublinkx-template.yaml` 适合粘贴进 sublinkX；把 `mihomo.yaml` 粘进去，节点不会被注入，且 `proxy-providers` 段会被忽略。
+> 两份 sublinkX 模板只有「学术期刊」分组的默认值不同：校园版直连，校外版走代理。其余完全一致。
+> 学术域名清单在 `rules/academic.txt`，由 rule-provider 自动拉取，改列表即可，不用改模板。
 
 ## 1. 文件说明
 
 | 文件 | 用途 | 节点来源 |
 |---|---|---|
-| `sublinkx-template.yaml` | **sublinkX 模板**（主用）。粘贴到 sublinkX 后台的「自定义 Clash 配置」 | 由 sublinkX 覆盖写入 `proxies` |
-| `mihomo.yaml` | 独立订阅版。直接把 `proxy-providers.SUB.url` 换成机场订阅地址 | `proxy-providers` 拉取 |
+| `sublinkx-campus.yaml` | **sublinkX 模板 · 校园网**：学术期刊默认直连 | 由 sublinkX 覆盖写入 `proxies` |
+| `sublinkx-offcampus.yaml` | **sublinkX 模板 · 校外**：学术期刊默认走代理 | 同上 |
+| `mihomo.yaml` | 独立订阅版（`proxy-providers` 拉取节点） | `proxy-providers` |
+| `rules/academic.txt` | 学术域名清单（100+ 条），由 rule-provider 拉取 | — |
 
 两份文件的分组、规则、DNS 设计完全一致，差异只在节点注入方式。
 
@@ -122,35 +126,38 @@ MATCH → 漏网之鱼
 
 ### 4.3 直连目标统一用 `DIRECT`
 
-### 4.4 学术期刊直连
+### 4.4 学术期刊（两套场景）
 
-Web of Science、ScienceDirect 等出版平台在多数网络下直连更快，且经机房 IP 访问容易触发出版商的风控/验证码。因此单独设一个分组：
+期刊站点需要校园网 IP 授权登录，因此单独设一个分组，域名清单独立维护：
 
 ```yaml
-- {name: 学术期刊, type: select, proxies: [DIRECT, 默认代理, 美国故转, 全部自动]}
+rule-providers:
+  academic:
+    type: http
+    behavior: domain
+    format: text
+    url: "https://raw.githubusercontent.com/chenyuyou/clash-config/main/rules/academic.txt"
+    path: ./rules/academic.txt
+    interval: 86400
+    proxy: 默认代理        # raw.githubusercontent 被墙，必须经代理拉取
+
+rules:
+  - DOMAIN-SUFFIX,scholar.google.com,默认代理   # Google Scholar 必须走代理
+  - RULE-SET,academic,学术期刊
 ```
 
-默认选中 `DIRECT`，命中以下域名的流量直连：
+清单覆盖 WoS / Clarivate、ScienceDirect / Elsevier / Scopus、Springer / Nature、Wiley、T&F、SAGE、OUP、Cambridge、IEEE / ACM、JSTOR / ProQuest / EBSCO、PubMed / NIH、arXiv / bioRxiv、ResearchGate / SSRN、CNKI / 万方 / 维普 等。
 
-```
-webofscience.com / webofknowledge.com / clarivate.com
-sciencedirect.com / elsevier.com / scopus.com
-springer.com / springernature.com / nature.com / biomedcentral.com
-wiley.com / tandfonline.com / sagepub.com / oup.com / cambridge.org
-ieee.org / acm.org / jstor.org / proquest.com / ebscohost.com
-ncbi.nlm.nih.gov / nih.gov / arxiv.org
-researchgate.net / semanticscholar.org / ssrn.com / dimensions.ai / endnote.com
-```
+两份模板的区别只在分组默认值：
 
-**注意**：Google Scholar（`scholar.google.com`）**不在列表内**，它必须走代理；确有需要可以加进去，但直连会打不开。
+| 文件 | 场景 | 「学术期刊」组默认 |
+|---|---|---|
+| `sublinkx-campus.yaml` | 校园网 | `DIRECT`（用学校 IP 登录） |
+| `sublinkx-offcampus.yaml` | 校外 | `默认代理` |
 
-如果某个站点直连不通（例如学校要求校园网 IP 才能访问 Web of Science），在客户端面板把「学术期刊」组切到「默认代理」即可，不用改配置。
+两种模式都可以在面板里随时切换该组出口，不需要改配置。
 
-
-
-订阅的 `proxies` 段会被 sublinkX 整体覆盖，自定义的 `直连` 节点会丢，所以规则里一律写内置的 `DIRECT`。
-
----
+**维护方式**：直接编辑 `rules/academic.txt` 并 push，客户端按 24h 间隔自动更新；只有改模板本身才需要重新粘贴到 sublinkX。
 
 ## 5. 分组设计
 
@@ -177,7 +184,7 @@ proxy-groups:
   - {name: 美国故转, type: fallback, include-all: true, filter: "..."}
 ```
 
-**sublinkX 版（`sublinkx-template.yaml`）**
+**sublinkX 版（`sublinkx-campus.yaml` / `sublinkx-offcampus.yaml`）**
 
 sublinkX 的处理逻辑（源码 `node/clash.go` 的 `DecodeClash`）：
 
@@ -253,7 +260,7 @@ dns.ipv6: false      # DNS：不返回 AAAA，应用不会主动尝试 v6
 ### 9.1 sublinkX（主用方式）
 
 1. sublinkX 后台 → 模板管理 → 新建/编辑 Clash 模板
-2. 粘贴 `sublinkx-template.yaml` 全文，保存
+2. 按场景粘贴 `sublinkx-campus.yaml` 或 `sublinkx-offcampus.yaml` 全文，保存
 3. 订阅设置里选择该模板，输出格式 **Clash**
 4. 把生成的订阅链接分别导入三台设备
 
@@ -321,6 +328,10 @@ curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
 
 ## 12. 变更记录
 
+- **2026-11-28**
+  - 仓库转为公开，新增 `rules/academic.txt`（100+ 条学术域名）
+  - 学术规则改为 rule-provider 拉取，不再内联
+  - 拆分为 `sublinkx-campus.yaml`（学术直连）与 `sublinkx-offcampus.yaml`（学术走代理）
 - **2026-11-27**
   - 新增「学术期刊」分组（默认直连，28 条域名规则），覆盖 Web of Science、ScienceDirect、Springer、Wiley、IEEE、PubMed、arXiv 等
   - `config.yaml` 改名为 `sublinkx-template.yaml`，两份文件顶部加用途标记

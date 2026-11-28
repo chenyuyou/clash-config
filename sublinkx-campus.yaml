@@ -1,0 +1,193 @@
+# =============================================================================
+# ✅ 粘贴进 sublinkX 的模板 —— 校园网场景：学术期刊默认直连（用学校 IP 登录数据库）
+#    sublinkX 后台 → 模板管理 → 新建/编辑 Clash 模板 → 粘贴本文件全文 → 保存
+#    然后在订阅设置里选择该模板，输出格式选 Clash
+#
+# ❌ 不要把这份直接当订阅导入客户端：
+#    这里的 proxies 是 ~（空），节点由 sublinkX 的 DecodeClash 注入后才存在
+# =============================================================================
+# =============================================================================
+# sublinkX 自定义 Clash 模板（2026-11-26）
+#
+# 这个项目（gooaclok819/sublinkX）的注入机制（源码 node/clash.go）：
+#   1. 把本模板 yaml.Unmarshal 成 map
+#   2. config["proxies"] = 解析出的节点列表（覆盖模板里的值，所以写 proxies: ~ 即可）
+#   3. 把所有节点名追加到每个非 relay 组的 proxies 列表末尾
+# 因此：
+#   - 不需要 ${proxies} 占位符
+#   - 不需要 include-all / filter（会被它追加的完整节点列表覆盖）
+#   - 注释和键顺序在输出时都会丢（YAML round-trip），这里只为方便人读
+# =============================================================================
+ipv6: false
+
+profile:
+  store-selected: true
+  store-fake-ip: true
+
+# 节点由 sublinkX 覆盖写入
+proxies: ~
+
+# =============================================================================
+# DNS：国内明文 119/114 优先，DoH 兜底；国外走代理 DoH
+# nameserver-policy 优先级高于 direct-nameserver
+# =============================================================================
+dns:
+  enable: true
+  listen: 0.0.0.0:1053
+  cache-algorithm: arc
+  ipv6: false
+  enhanced-mode: fake-ip
+  fake-ip-ttl: 1
+  fake-ip-range: 198.18.0.0/16
+  fake-ip-filter-mode: blacklist
+  default-nameserver:
+    - 119.29.29.29
+    - 114.114.114.114
+  proxy-server-nameserver:
+    - 119.29.29.29
+    - 114.114.114.114
+  direct-nameserver:
+    - 119.29.29.29
+    - 114.114.114.114
+  nameserver-policy:
+    "rule-set:cn_domain,private_domain,fakeipfilter_cn,steamcn_domain,microsoftcn_domain,applecn_domain":
+      - 119.29.29.29
+      - 114.114.114.114
+      - https://dns.alidns.com/dns-query
+      - https://doh.pub/dns-query
+    "rule-set:fakeipfilter_!cn":
+      - "https://8.8.8.8/dns-query#默认代理&disable-qtype-65=true"
+  nameserver:
+    - "https://8.8.8.8/dns-query#默认代理"
+  fallback:
+    - "https://8.8.8.8/dns-query#默认代理"
+  fallback-filter:
+    geoip: true
+    geoip-code: CN
+  fake-ip-filter:
+    - '*.lan'
+    - '*.local'
+    - '*.arpa'
+    - 'localhost.*'
+    - 'time.*.com'
+    - 'ntp.*.com'
+    - 'www.msftconnecttest.com'
+    - 'www.msftncsi.com'
+    - '+.push.apple.com'
+    - rule-set:fakeipfilter_cn
+    - rule-set:fakeipfilter_!cn
+    - rule-set:private_domain
+    - rule-set:cn_domain
+    - rule-set:microsoftcn_domain
+    - rule-set:applecn_domain
+    - rule-set:steamcn_domain
+
+sniffer:
+  enable: true
+  override-destination: false
+  force-dns-mapping: false
+  parse-pure-ip: true
+  sniff:
+    HTTP:
+      ports: [80, 8080-8880]
+    TLS:
+      ports: [443, 8443]
+    QUIC:
+      ports: [443, 8443]
+  skip-domain:
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+
+# =============================================================================
+# 分组
+# sublinkX 会把所有节点名追加到每个组末尾，所以这里只写组间引用顺序。
+# 不含「直连」；排障请用客户端里的 DIRECT。
+# =============================================================================
+proxy-groups:
+  - {name: 默认代理, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/select.png"}
+  - {name: AI, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/ai.png"}
+  - {name: YouTube, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/youtube.png"}
+  - {name: Google, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/google.png"}
+  - {name: GitHub, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/github.png"}
+  - {name: Telegram, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/telegram.png"}
+  - {name: TikTok, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/douyin.png"}
+  - {name: NETFLIX, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/netflix.png"}
+  - {name: Wallet, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
+  - {name: Steam, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/steam.png"}
+  - {name: Microsoft, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/microsoft.png"}
+  - {name: OneDrive, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/onedrive.png"}
+  - {name: Apple, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/apple.png"}
+  - {name: 学术期刊, type: select, proxies: [DIRECT, 默认代理, 美国故转, 全部自动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/final.png"}
+  - {name: 漏网之鱼, type: select, proxies: [默认代理, 美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/final.png"}
+  - {name: 美国手动, type: select, proxies: [], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/flag/corner/usa.png"}
+  - {name: 美国故转, type: fallback, proxies: [], interval: 300, lazy: true, url: 'https://www.gstatic.com/generate_204', icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/failover.png"}
+  - {name: 美国自动, type: url-test, proxies: [], tolerance: 50, interval: 300, lazy: true, url: 'https://www.gstatic.com/generate_204', icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/auto.png"}
+  - {name: 全部手动, type: select, proxies: [], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/all.png"}
+  - {name: 全部自动, type: url-test, proxies: [], tolerance: 50, interval: 300, lazy: true, url: 'https://www.gstatic.com/generate_204', icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/auto.png"}
+
+rules:
+  - AND,((RULE-SET,cn!_domain),(DST-PORT,443),(NETWORK,UDP)),REJECT
+  - RULE-SET,private_ip,DIRECT,no-resolve
+  - RULE-SET,private_domain,DIRECT
+  - RULE-SET,ai_domain,AI
+  - RULE-SET,youtube_domain,YouTube
+  - RULE-SET,google_domain,Google
+  - RULE-SET,github_domain,GitHub
+  - RULE-SET,onedrive_domain,OneDrive
+  - RULE-SET,microsoftcn_domain,DIRECT
+  - RULE-SET,microsoft_domain,Microsoft
+  - RULE-SET,applecn_domain,DIRECT
+  - RULE-SET,apple_domain,Apple
+  - RULE-SET,telegram_domain,Telegram
+  - RULE-SET,tiktok_domain,TikTok
+  - RULE-SET,netflix_domain,NETFLIX
+  - RULE-SET,paypal_domain,Wallet
+  - RULE-SET,binance_domain,Wallet
+  - RULE-SET,okx_domain,Wallet
+  - RULE-SET,usd_domain,Wallet
+  - RULE-SET,steamcn_domain,DIRECT
+  - RULE-SET,steam_domain,Steam
+  # ---- 学术期刊：域名清单在 rules/academic.txt（rule-provider 自动拉取）----
+  - DOMAIN-SUFFIX,scholar.google.com,默认代理
+  - RULE-SET,academic,学术期刊
+  - RULE-SET,cn!_domain,默认代理
+  - RULE-SET,google_ip,Google
+  - RULE-SET,apple_ip,Apple
+  - RULE-SET,telegram_ip,Telegram
+  - RULE-SET,netflix_ip,NETFLIX
+  - RULE-SET,cn_ip,DIRECT
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - IP-CIDR6,::/0,REJECT,no-resolve
+  - MATCH,漏网之鱼
+
+rule-providers:
+  academic: {type: http, interval: 86400, behavior: domain, format: text, url: "https://raw.githubusercontent.com/chenyuyou/clash-config/main/rules/academic.txt", path: ./rules/academic.txt, proxy: 默认代理}
+  fakeipfilter_cn: {type: http, interval: 86400, behavior: domain, format: text, url: "https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/rules/fakeipfilter-cn.list"}
+  fakeipfilter_!cn: {type: http, interval: 86400, behavior: domain, format: text, url: "https://raw.githubusercontent.com/qichiyuhub/rule/refs/heads/main/rules/fakeipfilter-!cn.list"}
+  private_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/private.mrs"}
+  ai_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/category-ai-!cn.mrs"}
+  youtube_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/youtube.mrs"}
+  google_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/google.mrs"}
+  github_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/github.mrs"}
+  onedrive_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/onedrive.mrs"}
+  microsoftcn_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/microsoft@cn.mrs"}
+  microsoft_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/microsoft.mrs"}
+  applecn_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/apple@cn.mrs"}
+  apple_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/apple.mrs"}
+  telegram_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/telegram.mrs"}
+  tiktok_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/tiktok.mrs"}
+  netflix_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/netflix.mrs"}
+  paypal_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/paypal.mrs"}
+  binance_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/binance.mrs"}
+  okx_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/okx.mrs"}
+  usd_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/category-cryptocurrency.mrs"}
+  steamcn_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/steam@cn.mrs"}
+  steam_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/steam.mrs"}
+  cn!_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/geolocation-!cn.mrs"}
+  cn_domain: {type: http, interval: 86400, behavior: domain, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/cn.mrs"}
+  google_ip: {type: http, interval: 86400, behavior: ipcidr, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/google.mrs"}
+  apple_ip: {type: http, interval: 86400, behavior: ipcidr, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo-lite/geoip/apple.mrs"}
+  telegram_ip: {type: http, interval: 86400, behavior: ipcidr, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/telegram.mrs"}
+  netflix_ip: {type: http, interval: 86400, behavior: ipcidr, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/netflix.mrs"}
+  cn_ip: {type: http, interval: 86400, behavior: ipcidr, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/cn.mrs"}
+  private_ip: {type: http, interval: 86400, behavior: ipcidr, format: mrs, url: "https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/private.mrs"}
