@@ -138,7 +138,7 @@ rule-providers:
     format: text
     url: "https://raw.githubusercontent.com/chenyuyou/clash-config/main/rules/academic.txt"
     path: ./rules/academic.txt
-    interval: 86400
+    interval: 1800         # 拉取失败半小时内自愈，不用等一天
     proxy: 默认代理        # raw.githubusercontent 被墙，必须经代理拉取
 
 rules:
@@ -157,7 +157,9 @@ rules:
 
 两种模式都可以在面板里随时切换该组出口，不需要改配置。
 
-**维护方式**：直接编辑 `rules/academic.txt` 并 push，客户端按 24h 间隔自动更新；只有改模板本身才需要重新粘贴到 sublinkX。
+**维护方式**：直接编辑 `rules/academic.txt` 并 push，客户端每 30 分钟自动更新；只有改模板本身才需要重新粘贴到 sublinkX。
+
+> 首次应用配置时，若规则集仍是 0 条（学术站走代理），说明那次拉取失败了，最迟 30 分钟后会自动重试成功；也可以重新更新一次订阅立即触发。
 
 ## 5. 分组设计
 
@@ -327,6 +329,9 @@ curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
 ---
 
 ## 12. 变更记录
+
+- **2026-11-28（修订 2）**
+  - academic provider 的 `interval` 改为 1800：实测首次应用时拉取可能失败，24h 间隔太久
 
 - **2026-11-28（修订）**
   - 学术列表改为 classical 格式（`DOMAIN-SUFFIX,xxx`）：实测 `behavior: domain` 只精确匹配，`www.` 子域不会命中
