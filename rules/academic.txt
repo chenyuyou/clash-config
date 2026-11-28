@@ -120,3 +120,8 @@ DOMAIN-SUFFIX,westlaw.com
 DOMAIN-SUFFIX,westlawchina.com
 DOMAIN-SUFFIX,worldbank.org
 DOMAIN-SUFFIX,worldscientific.com
+
+# ---- 出版平台 CDN（实测会单独连接）----
+DOMAIN-SUFFIX,springernature.io
+DOMAIN-SUFFIX,sciencedirectassets.com
+DOMAIN-SUFFIX,cds.wiley.com
