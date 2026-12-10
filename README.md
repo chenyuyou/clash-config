@@ -3,6 +3,8 @@
 一套面向 **sublinkX** 的 Clash 配置，同时提供可直接当订阅使用的独立版本。
 目标：三台设备（OpenWrt + OpenClash、macOS + Clash Verge、手机 + Clash Mi）共用同一份节点、分组、规则与 DNS 逻辑，只需维护一次。
 
+[![validate](https://github.com/chenyuyou/clash-config/actions/workflows/validate.yml/badge.svg)](https://github.com/chenyuyou/clash-config/actions/workflows/validate.yml)
+
 ---
 
 ## 0. 快速选择
@@ -55,6 +57,7 @@ rule-providers
 ### 3.1 模式
 
 - `enhanced-mode: fake-ip`，`fake-ip-range: 198.18.0.0/16`
+- 段必须避开真实公网地址空间：`28.0.0.0/8` 是已分配公网段，当 fake-ip 用会在真实访问 28.x 时产生难排查的冲突；`198.18.0.0/16` 属 RFC 2544 基准测试段，不会冲突
 - 客户端拿到的 198.18.x 只是占位，真实解析发生在内核里，本地不缓存真实结果
 
 ### 3.2 fake-ip 例外
@@ -330,6 +333,9 @@ curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
 
 ## 12. 变更记录
 
+- **2026-12-10**
+  - 从原 mihomo-config 仓库迁入：Clash Verge 配置内幕、DoH 死锁复盘、全局扩展脚本、`validate.sh` 与 CI
+
 - **2026-11-28（修订 2）**
   - academic provider 的 `interval` 改为 1800：实测首次应用时拉取可能失败，24h 间隔太久
 
@@ -347,3 +353,21 @@ curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
   - 初始版本：美国单区分组、DNS 明文优先 + DoH 兜底、封海外 QUIC、IPv6 REJECT 兜底
   - 面向 sublinkX 适配：`proxies: ~` + 组内不写 `include-all`/`filter`
   - 移除选择器中的「直连」，移除 `route-exclude-address-set`，移除 DoH 的 ECS 参数
+
+---
+
+## 13. 校验与相关文档
+
+```bash
+# 本地校验（自动寻找 Clash Verge 自带内核，也可用 MIHOMO_BIN 指定）
+./scripts/validate.sh mihomo.yaml
+
+# sublinkX 模板的 proxies 由 sublinkX 注入，单独加载会被内核判为无效，只做 lint
+SKIP_KERNEL=1 ./scripts/validate.sh sublinkx-campus.yaml
+SKIP_KERNEL=1 ./scripts/validate.sh sublinkx-offcampus.yaml
+```
+
+- CI：`.github/workflows/validate.yml`，每次 push 下载最新 mihomo 内核跑上述校验
+- [docs/clash-verge-internals.md](docs/clash-verge-internals.md)：Clash Verge 的配置生成顺序，哪些字段改了不生效
+- [docs/dns-deadlock.md](docs/dns-deadlock.md)：DoH 自举死锁的完整复盘
+- [examples/clash-verge-global-script.js](examples/clash-verge-global-script.js)：Clash Verge 全局扩展脚本（清理过时字段、逐节点注入 TLS 指纹、补 `no-resolve`）
