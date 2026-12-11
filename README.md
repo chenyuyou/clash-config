@@ -370,4 +370,5 @@ SKIP_KERNEL=1 ./scripts/validate.sh sublinkx-offcampus.yaml
 - CI：`.github/workflows/validate.yml`，每次 push 下载最新 mihomo 内核跑上述校验
 - [docs/clash-verge-internals.md](docs/clash-verge-internals.md)：Clash Verge 的配置生成顺序，哪些字段改了不生效
 - [docs/dns-deadlock.md](docs/dns-deadlock.md)：DoH 自举死锁的完整复盘
+- [docs/config-checklist.md](docs/config-checklist.md)：配置体检清单（DNS 自举、fake-ip 段、TLS 指纹、no-resolve、IPv6）
 - [examples/clash-verge-global-script.js](examples/clash-verge-global-script.js)：Clash Verge 全局扩展脚本（清理过时字段、逐节点注入 TLS 指纹、补 `no-resolve`）
