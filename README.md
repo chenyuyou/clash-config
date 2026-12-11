@@ -14,6 +14,7 @@
 | **在校园网**（要用学校 IP 登录数据库） | **`sublinkx-campus.yaml`** |
 | **在校外 / 家里** | **`sublinkx-offcampus.yaml`** |
 | 直接导入客户端 / 自建托管 | `mihomo.yaml`（先填 `proxy-providers.SUB.url`） |
+| **多台 VPS、多条订阅需要聚合 + 协议转换** | 两段式：sublinkX 用 `sublinkx-nodes-only.yaml` 只生成节点，`mihomo.yaml` 负责分组（见 §5.4） |
 
 > 两份 sublinkX 模板只有「学术期刊」分组的默认值不同：校园版直连，校外版走代理。其余完全一致。
 > 学术域名清单在 `rules/academic.txt`，由 rule-provider 自动拉取，改列表即可，不用改模板。
@@ -204,6 +205,34 @@ sublinkX 的处理逻辑（源码 `node/clash.go` 的 `DecodeClash`）：
 
 ---
 
+### 5.4 两段式：sublinkX 只做节点源（多订阅聚合推荐）
+
+多台 VPS 各自一条订阅、又需要协议转换时，sublinkX 仍然值得用；但**不要让它生成分组**。
+`sublinkX` 的 `DecodeClash` 会把节点名追加到模板里每一个非 relay 组的 `proxies` 末尾，
+结果服务组（AI、YouTube……）里直接出现原始节点，策略层形同虚设。
+
+改成两段式：
+
+```
+多条 VPS 订阅 ──sublinkX（聚合 + 协议转换）──> 仅节点订阅 URL
+                                                    │
+mihomo.yaml（分组逻辑）──proxy-providers 拉取──────┘
+```
+
+1. 在 sublinkX 里新建模板，内容就是本仓库的 [`sublinkx-nodes-only.yaml`](sublinkx-nodes-only.yaml)：
+   ```yaml
+   proxies: []
+   proxy-groups: []   # 必须存在，否则 sublinkX 的类型断言会 panic
+   ```
+2. 生成订阅后验证输出只有节点：
+   ```bash
+   curl -s "<仅节点订阅地址>" | head -20   # 应只有 proxies:，没有 proxy-groups
+   ```
+3. 把地址填进 `mihomo.yaml` 的 `proxy-providers.SUB.url`
+4. 分组仍由本仓库维护：服务组只含策略层，原始节点只出现在 `美国手动 / 美国自动 / 美国故转 / 全部手动 / 全部自动` 里
+
+已验证：mihomo 接受带 `proxy-groups: []` 的 provider 文件（`mihomo -t` 通过）。
+
 ## 6. IPv6 策略
 
 ### 6.1 配置层
@@ -333,6 +362,8 @@ curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
 
 ## 12. 变更记录
 
+- **2026-12-11**
+  - 新增 `sublinkx-nodes-only.yaml` 与 §5.4：sublinkX 只做节点聚合与协议转换，分组交给 `mihomo.yaml`，避免原始节点被追加进服务组
 - **2026-12-10**
   - 从原 mihomo-config 仓库迁入：Clash Verge 配置内幕、DoH 死锁复盘、全局扩展脚本、`validate.sh` 与 CI
 

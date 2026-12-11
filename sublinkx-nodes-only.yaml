@@ -1,0 +1,15 @@
+# 仅节点模板 —— 给 sublinkX 用
+#
+# 作用：让 sublinkX 只输出 proxies 列表（多订阅聚合 + 协议转换），不生成分组。
+# 然后由 mihomo.yaml 通过 proxy-providers 拉取，分组逻辑全部在本地配置里。
+#
+# 背景：sublinkX 的 DecodeClash 会把节点名追加到模板中每一个非 relay 组的
+#       proxies 末尾。模板里没有组，它就没有地方追加，输出即为纯节点列表。
+#
+# 注意：proxy-groups 这个键必须存在（空列表即可），
+#       源码里是 `config["proxy-groups"].([]interface{})`，缺失会 panic。
+#
+# 用法见 README §5.4。
+
+proxies: []
+proxy-groups: []
