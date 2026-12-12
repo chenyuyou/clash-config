@@ -101,10 +101,10 @@ sniffer:
 # =============================================================================
 # 分组
 # sublinkX 会把所有节点名追加到每个组末尾，所以这里只写组间引用顺序。
-# 不含「直连」；排障请用客户端里的 DIRECT。
+# 服务组按需提供 DIRECT；Apple 默认直连，其余可手动切换。
 # =============================================================================
 proxy-groups:
-  - {name: 默认代理, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/select.png"}
+  - {name: 默认代理, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动, DIRECT], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/select.png"}
   - {name: AI, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/ai.png"}
   - {name: YouTube, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/youtube.png"}
   - {name: Google, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/google.png"}
@@ -113,12 +113,12 @@ proxy-groups:
   - {name: TikTok, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/douyin.png"}
   - {name: NETFLIX, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/netflix.png"}
   - {name: Wallet, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
-  - {name: Steam, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/steam.png"}
-  - {name: Microsoft, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/microsoft.png"}
-  - {name: OneDrive, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/onedrive.png"}
-  - {name: Apple, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/apple.png"}
+  - {name: Steam, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动, DIRECT], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/steam.png"}
+  - {name: Microsoft, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动, DIRECT], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/microsoft.png"}
+  - {name: OneDrive, type: select, proxies: [美国故转, 美国自动, 美国手动, 全部自动, 全部手动, DIRECT], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/onedrive.png"}
+  - {name: Apple, type: select, proxies: [DIRECT, 美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/apple.png"}
   - {name: 学术期刊, type: select, proxies: [DIRECT, 默认代理, 美国故转, 全部自动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/final.png"}
-  - {name: 漏网之鱼, type: select, proxies: [默认代理, 美国故转, 美国自动, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/final.png"}
+  - {name: 漏网之鱼, type: select, proxies: [默认代理, 美国故转, 美国自动, 美国手动, 全部自动, 全部手动, DIRECT], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/final.png"}
   - {name: 美国手动, type: select, proxies: [], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/flag/corner/usa.png"}
   - {name: 美国故转, type: fallback, proxies: [], interval: 300, lazy: true, url: 'https://www.gstatic.com/generate_204', icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/failover.png"}
   - {name: 美国自动, type: url-test, proxies: [], tolerance: 50, interval: 300, lazy: true, url: 'https://www.gstatic.com/generate_204', icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/auto.png"}
