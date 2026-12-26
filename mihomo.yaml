@@ -117,17 +117,17 @@ sniffer:
 # =============================================================================
 proxy-groups:
   - {name: 默认代理, type: select, proxies: [美国自动, 美国故转, 美国手动, 全部自动, 全部手动, DIRECT], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/select.png"}
-  - {name: AI, type: select, proxies: [美国故转, 美国手动, 美国自动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/ai.png"}
+  - {name: AI, type: select, proxies: [美国故转, 美国手动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/ai.png"}
   - {name: YouTube, type: select, proxies: [美国自动, 美国故转, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/youtube.png"}
   - {name: Google, type: select, proxies: [美国自动, 美国故转, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/google.png"}
   - {name: GitHub, type: select, proxies: [美国自动, 美国故转, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/github.png"}
   - {name: Telegram, type: select, proxies: [美国自动, 美国故转, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/telegram.png"}
   - {name: TikTok, type: select, proxies: [美国自动, 美国故转, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/douyin.png"}
   - {name: NETFLIX, type: select, proxies: [美国自动, 美国故转, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/netflix.png"}
-  - {name: 银行服务, type: select, proxies: [美国故转, 美国手动, 美国自动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
-  - {name: 证券券商, type: select, proxies: [美国故转, 美国手动, 美国自动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
-  - {name: 支付金融, type: select, proxies: [美国故转, 美国手动, 美国自动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
-  - {name: 虚拟货币, type: select, proxies: [美国故转, 美国手动, 美国自动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
+  - {name: 银行服务, type: select, proxies: [美国故转, 美国手动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
+  - {name: 证券券商, type: select, proxies: [美国故转, 美国手动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
+  - {name: 支付金融, type: select, proxies: [美国故转, 美国手动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
+  - {name: 虚拟货币, type: select, proxies: [美国故转, 美国手动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/wallet.png"}
   - {name: Steam, type: select, proxies: [美国自动, 美国故转, 美国手动, 全部自动, 全部手动, DIRECT], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/steam.png"}
   - {name: Microsoft, type: select, proxies: [DIRECT, 美国自动, 美国故转, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/microsoft.png"}
   - {name: OneDrive, type: select, proxies: [DIRECT, 美国自动, 美国故转, 美国手动, 全部自动, 全部手动], icon: "https://raw.githubusercontent.com/s0lnce/mofish-icon/refs/heads/main/mihomo/pure/corner/onedrive.png"}

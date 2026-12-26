@@ -12,7 +12,7 @@
 # 策略说明：
 #  - Microsoft / OneDrive / Apple / 学术期刊：默认 DIRECT，可随时在面板切回代理
 #  - 敏感账号组（AI / 银行服务 / 证券券商 / 支付金融 / 虚拟货币）：默认 PROXY（手动锁定），
-#    也可切到 🛡️ 故障转移（主备不乱跳 IP）或 ⚡ 自动优选（最低延迟）
+#    已移除 ⚡ 自动优选 防误触，也可切到 🛡️ 故障转移（主备不乱跳 IP）或直接锁死单个节点
 #  - 日常海外应用与流媒体：默认 ⚡ 自动优选（interval: 300 / tolerance: 50 / lazy: true）
 # =============================================================================
 
@@ -45,35 +45,30 @@ proxy-groups:
     proxies:
       - PROXY
       - 🛡️ 故障转移
-      - ⚡ 自动优选
     include-all-proxies: true
   - name: 银行服务
     type: select
     proxies:
       - PROXY
       - 🛡️ 故障转移
-      - ⚡ 自动优选
     include-all-proxies: true
   - name: 证券券商
     type: select
     proxies:
       - PROXY
       - 🛡️ 故障转移
-      - ⚡ 自动优选
     include-all-proxies: true
   - name: 支付金融
     type: select
     proxies:
       - PROXY
       - 🛡️ 故障转移
-      - ⚡ 自动优选
     include-all-proxies: true
   - name: 虚拟货币
     type: select
     proxies:
       - PROXY
       - 🛡️ 故障转移
-      - ⚡ 自动优选
     include-all-proxies: true
   - name: YouTube
     type: select
