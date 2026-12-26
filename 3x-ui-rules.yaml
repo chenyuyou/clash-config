@@ -19,119 +19,113 @@ proxy-groups:
     proxies:
       - ⚡ 自动优选
       - 🛡️ 故障转移
-      - PROXY
       - DIRECT
     include-all-proxies: true
   - name: AI
     type: select
     proxies:
-      - PROXY
       - 🛡️ 故障转移
+      - DIRECT
     include-all-proxies: true
   - name: 银行服务
     type: select
     proxies:
-      - PROXY
       - 🛡️ 故障转移
+      - DIRECT
     include-all-proxies: true
   - name: 证券券商
     type: select
     proxies:
-      - PROXY
       - 🛡️ 故障转移
+      - DIRECT
     include-all-proxies: true
   - name: 支付金融
     type: select
     proxies:
-      - PROXY
       - 🛡️ 故障转移
+      - DIRECT
     include-all-proxies: true
   - name: 虚拟货币
     type: select
     proxies:
-      - PROXY
       - 🛡️ 故障转移
+      - DIRECT
     include-all-proxies: true
   - name: YouTube
     type: select
     proxies:
       - ⚡ 自动优选
       - 🛡️ 故障转移
-      - PROXY
+      - DIRECT
     include-all-proxies: true
   - name: Google
     type: select
     proxies:
       - ⚡ 自动优选
       - 🛡️ 故障转移
-      - PROXY
+      - DIRECT
     include-all-proxies: true
   - name: GitHub
     type: select
     proxies:
       - ⚡ 自动优选
       - 🛡️ 故障转移
-      - PROXY
+      - DIRECT
     include-all-proxies: true
   - name: Telegram
     type: select
     proxies:
       - ⚡ 自动优选
       - 🛡️ 故障转移
-      - PROXY
+      - DIRECT
     include-all-proxies: true
   - name: TikTok
     type: select
     proxies:
       - ⚡ 自动优选
       - 🛡️ 故障转移
-      - PROXY
+      - DIRECT
     include-all-proxies: true
   - name: NETFLIX
     type: select
     proxies:
       - ⚡ 自动优选
       - 🛡️ 故障转移
-      - PROXY
+      - DIRECT
     include-all-proxies: true
   - name: Steam
     type: select
     proxies:
       - ⚡ 自动优选
       - 🛡️ 故障转移
-      - PROXY
       - DIRECT
     include-all-proxies: true
   - name: Microsoft
     type: select
     proxies:
       - DIRECT
-      - PROXY
-      - ⚡ 自动优选
       - 🛡️ 故障转移
+      - ⚡ 自动优选
     include-all-proxies: true
   - name: OneDrive
     type: select
     proxies:
       - DIRECT
-      - PROXY
-      - ⚡ 自动优选
       - 🛡️ 故障转移
+      - ⚡ 自动优选
     include-all-proxies: true
   - name: Apple
     type: select
     proxies:
       - DIRECT
-      - PROXY
-      - ⚡ 自动优选
       - 🛡️ 故障转移
+      - ⚡ 自动优选
     include-all-proxies: true
   - name: 学术期刊
     type: select
     proxies:
       - DIRECT
       - 默认代理
-      - PROXY
       - 🛡️ 故障转移
       - ⚡ 自动优选
     include-all-proxies: true
@@ -141,7 +135,6 @@ proxy-groups:
       - ⚡ 自动优选
       - 默认代理
       - 🛡️ 故障转移
-      - PROXY
       - DIRECT
     include-all-proxies: true
 rule-providers:
@@ -152,7 +145,7 @@ rule-providers:
     format: text
     url: https://cdn.jsdelivr.net/gh/chenyuyou/clash-config@main/rules/academic.txt
     path: ./rules/academic.txt
-    proxy: PROXY
+    proxy: 默认代理
   hrules_network_test:
     type: http
     interval: 21600
@@ -160,7 +153,7 @@ rule-providers:
     format: yaml
     url: https://cdn.jsdelivr.net/gh/hcloudlab/Hrules@main/mihomo/scenes/network_test.yaml
     path: ./rules/hrules_network_test.yaml
-    proxy: PROXY
+    proxy: 默认代理
   hrules_sensitive_ai:
     type: http
     interval: 21600
@@ -168,7 +161,7 @@ rule-providers:
     format: yaml
     url: https://cdn.jsdelivr.net/gh/hcloudlab/Hrules@main/mihomo/scenes/sensitive_ai.yaml
     path: ./rules/hrules_sensitive_ai.yaml
-    proxy: PROXY
+    proxy: 默认代理
   hrules_general_ai:
     type: http
     interval: 21600
@@ -176,7 +169,7 @@ rule-providers:
     format: yaml
     url: https://cdn.jsdelivr.net/gh/hcloudlab/Hrules@main/mihomo/scenes/general_ai.yaml
     path: ./rules/hrules_general_ai.yaml
-    proxy: PROXY
+    proxy: 默认代理
   hrules_apple_intelligence:
     type: http
     interval: 21600
@@ -184,7 +177,7 @@ rule-providers:
     format: yaml
     url: https://cdn.jsdelivr.net/gh/hcloudlab/Hrules@main/mihomo/scenes/apple_intelligence_route.yaml
     path: ./rules/hrules_apple_intelligence.yaml
-    proxy: PROXY
+    proxy: 默认代理
   hrules_crypto_account:
     type: http
     interval: 21600
@@ -192,7 +185,7 @@ rule-providers:
     format: yaml
     url: https://cdn.jsdelivr.net/gh/hcloudlab/Hrules@main/mihomo/scenes/crypto_account.yaml
     path: ./rules/hrules_crypto_account.yaml
-    proxy: PROXY
+    proxy: 默认代理
   hrules_us_banking:
     type: http
     interval: 21600
@@ -200,7 +193,7 @@ rule-providers:
     format: yaml
     url: https://cdn.jsdelivr.net/gh/hcloudlab/Hrules@main/mihomo/scenes/us_banking_account.yaml
     path: ./rules/hrules_us_banking.yaml
-    proxy: PROXY
+    proxy: 默认代理
   hrules_brokerage:
     type: http
     interval: 21600
@@ -208,7 +201,7 @@ rule-providers:
     format: yaml
     url: https://cdn.jsdelivr.net/gh/hcloudlab/Hrules@main/mihomo/scenes/brokerage_account.yaml
     path: ./rules/hrules_brokerage.yaml
-    proxy: PROXY
+    proxy: 默认代理
   hrules_financial_account:
     type: http
     interval: 21600
@@ -216,7 +209,7 @@ rule-providers:
     format: yaml
     url: https://cdn.jsdelivr.net/gh/hcloudlab/Hrules@main/mihomo/scenes/financial_account.yaml
     path: ./rules/hrules_financial_account.yaml
-    proxy: PROXY
+    proxy: 默认代理
   private_domain:
     type: http
     interval: 86400
@@ -224,7 +217,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/private.mrs
     path: ./rules/private.mrs
-    proxy: PROXY
+    proxy: 默认代理
   ai_domain:
     type: http
     interval: 86400
@@ -232,7 +225,7 @@ rule-providers:
     format: mrs
     url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-ai-!cn.mrs"
     path: ./rules/ai.mrs
-    proxy: PROXY
+    proxy: 默认代理
   youtube_domain:
     type: http
     interval: 86400
@@ -240,7 +233,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/youtube.mrs
     path: ./rules/youtube.mrs
-    proxy: PROXY
+    proxy: 默认代理
   google_domain:
     type: http
     interval: 86400
@@ -248,7 +241,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/google.mrs
     path: ./rules/google.mrs
-    proxy: PROXY
+    proxy: 默认代理
   github_domain:
     type: http
     interval: 86400
@@ -256,7 +249,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/github.mrs
     path: ./rules/github.mrs
-    proxy: PROXY
+    proxy: 默认代理
   onedrive_domain:
     type: http
     interval: 86400
@@ -264,7 +257,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/onedrive.mrs
     path: ./rules/onedrive.mrs
-    proxy: PROXY
+    proxy: 默认代理
   microsoftcn_domain:
     type: http
     interval: 86400
@@ -272,7 +265,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft@cn.mrs
     path: ./rules/microsoft@cn.mrs
-    proxy: PROXY
+    proxy: 默认代理
   microsoft_domain:
     type: http
     interval: 86400
@@ -280,7 +273,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/microsoft.mrs
     path: ./rules/microsoft.mrs
-    proxy: PROXY
+    proxy: 默认代理
   applecn_domain:
     type: http
     interval: 86400
@@ -288,7 +281,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple@cn.mrs
     path: ./rules/apple@cn.mrs
-    proxy: PROXY
+    proxy: 默认代理
   apple_domain:
     type: http
     interval: 86400
@@ -296,7 +289,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/apple.mrs
     path: ./rules/apple.mrs
-    proxy: PROXY
+    proxy: 默认代理
   telegram_domain:
     type: http
     interval: 86400
@@ -304,7 +297,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/telegram.mrs
     path: ./rules/telegram.mrs
-    proxy: PROXY
+    proxy: 默认代理
   tiktok_domain:
     type: http
     interval: 86400
@@ -312,7 +305,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/tiktok.mrs
     path: ./rules/tiktok.mrs
-    proxy: PROXY
+    proxy: 默认代理
   netflix_domain:
     type: http
     interval: 86400
@@ -320,7 +313,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/netflix.mrs
     path: ./rules/netflix.mrs
-    proxy: PROXY
+    proxy: 默认代理
   paypal_domain:
     type: http
     interval: 86400
@@ -328,7 +321,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/paypal.mrs
     path: ./rules/paypal.mrs
-    proxy: PROXY
+    proxy: 默认代理
   binance_domain:
     type: http
     interval: 86400
@@ -336,7 +329,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/binance.mrs
     path: ./rules/binance.mrs
-    proxy: PROXY
+    proxy: 默认代理
   okx_domain:
     type: http
     interval: 86400
@@ -344,7 +337,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/okx.mrs
     path: ./rules/okx.mrs
-    proxy: PROXY
+    proxy: 默认代理
   usd_domain:
     type: http
     interval: 86400
@@ -352,7 +345,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/category-cryptocurrency.mrs
     path: ./rules/cryptocurrency.mrs
-    proxy: PROXY
+    proxy: 默认代理
   steamcn_domain:
     type: http
     interval: 86400
@@ -360,7 +353,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/steam@cn.mrs
     path: ./rules/steam@cn.mrs
-    proxy: PROXY
+    proxy: 默认代理
   steam_domain:
     type: http
     interval: 86400
@@ -368,7 +361,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/steam.mrs
     path: ./rules/steam.mrs
-    proxy: PROXY
+    proxy: 默认代理
   non_cn_domain:
     type: http
     interval: 86400
@@ -376,7 +369,7 @@ rule-providers:
     format: mrs
     url: "https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geosite/geolocation-!cn.mrs"
     path: "./rules/geolocation-non-cn.mrs"
-    proxy: PROXY
+    proxy: 默认代理
   google_ip:
     type: http
     interval: 86400
@@ -384,7 +377,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/google.mrs
     path: ./rules/google_ip.mrs
-    proxy: PROXY
+    proxy: 默认代理
   apple_ip:
     type: http
     interval: 86400
@@ -392,7 +385,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo-lite/geoip/apple.mrs
     path: ./rules/apple_ip.mrs
-    proxy: PROXY
+    proxy: 默认代理
   telegram_ip:
     type: http
     interval: 86400
@@ -400,7 +393,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/telegram.mrs
     path: ./rules/telegram_ip.mrs
-    proxy: PROXY
+    proxy: 默认代理
   netflix_ip:
     type: http
     interval: 86400
@@ -408,7 +401,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/netflix.mrs
     path: ./rules/netflix_ip.mrs
-    proxy: PROXY
+    proxy: 默认代理
   cn_ip:
     type: http
     interval: 86400
@@ -416,7 +409,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/cn.mrs
     path: ./rules/cn_ip.mrs
-    proxy: PROXY
+    proxy: 默认代理
   private_ip:
     type: http
     interval: 86400
@@ -424,7 +417,7 @@ rule-providers:
     format: mrs
     url: https://cdn.jsdelivr.net/gh/MetaCubeX/meta-rules-dat@meta/geo/geoip/private.mrs
     path: ./rules/private_ip.mrs
-    proxy: PROXY
+    proxy: 默认代理
 rules:
   - "AND,((RULE-SET,non_cn_domain),(DST-PORT,443),(NETWORK,UDP)),REJECT"
   - RULE-SET,private_ip,DIRECT,no-resolve
