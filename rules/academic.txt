@@ -1,47 +1,129 @@
-# 学术期刊 / 文献数据库 直连列表
+# 学术期刊 / 文献数据库 列表（中国大陆科研视角）
 # 格式：classical 规则行，DOMAIN-SUFFIX 会匹配该域名及其所有子域
-# 用途：命中本列表的流量交给「学术期刊」分组
-#   - 校园网模式：该分组默认 DIRECT（用学校 IP 登录数据库）
-#   - 校外模式：该分组默认 默认代理
-# 维护：直接改本文件并 push，客户端会按 interval 自动更新
-# 注意：Google Scholar（scholar.google.com）不在本列表，需走代理
+# 用途：命中本列表的流量交给「学术期刊」分组（默认 DIRECT，用于校园网 IP 认证登录）
+#       校外无法走学校 IP 时，可在面板里把「学术期刊」一键切回代理。
+#
+# 设计原则（中国大陆直连视角）：
+#   ✅ 收录：需要校园网 IP 认证的订阅期刊、出版社、学术数据库、PDF 托管后端/CDN，以及国内学术库
+#   ❌ 不收录（留给代理规则自动走代理，避免大陆直连打不开或极慢）：
+#      - Google Scholar（scholar.google.com 等，已在规则层明确走 Google 代理）
+#      - Sci-Hub（sci-hub.tw 等大陆封锁/失效，不需要校园网 IP）
+#      - Overleaf / Zotero 官方云同步 / ResearchGate / arXiv 主站
+#        （无需校园网 IP 且大陆直连常不稳定；arXiv 如需直连可用国内镜像 xxx.itp.ac.cn）
+# 维护：直接改本文件并 push，客户端按 interval（30 分钟）自动更新
 
-# ---- 索引与聚合平台 ----
+# ---- 索引与引文数据库 ----
 DOMAIN-SUFFIX,webofscience.com
 DOMAIN-SUFFIX,webofknowledge.com
+DOMAIN-SUFFIX,isiknowledge.com
 DOMAIN-SUFFIX,clarivate.com
 DOMAIN-SUFFIX,clarivate.cn
 DOMAIN-SUFFIX,scopus.com
+DOMAIN-SUFFIX,engineeringvillage.com
 DOMAIN-SUFFIX,dimensions.ai
 DOMAIN-SUFFIX,openalex.org
 DOMAIN-SUFFIX,crossref.org
 DOMAIN-SUFFIX,doi.org
 DOMAIN-SUFFIX,semanticscholar.org
-DOMAIN-SUFFIX,researchgate.net
 DOMAIN-SUFFIX,ssrn.com
+DOMAIN-SUFFIX,zbmath.org
+DOMAIN-SUFFIX,dblp.org
 
-# ---- 出版商 ----
+# ---- 国际大型出版商 ----
+# Elsevier / ScienceDirect
 DOMAIN-SUFFIX,sciencedirect.com
+DOMAIN-SUFFIX,sciencedirectassets.com
 DOMAIN-SUFFIX,elsevier.com
+DOMAIN-SUFFIX,elsevierhealth.com
+DOMAIN-SUFFIX,els-cdn.com
+DOMAIN-SUFFIX,embase.com
+DOMAIN-SUFFIX,reaxys.com
+DOMAIN-SUFFIX,clinicalkey.com
+DOMAIN-SUFFIX,mendeley.com
+# Springer Nature
 DOMAIN-SUFFIX,springer.com
 DOMAIN-SUFFIX,springernature.com
+DOMAIN-SUFFIX,springernature.io
+DOMAIN-SUFFIX,springerlink.com
+DOMAIN-SUFFIX,springeropen.com
+DOMAIN-SUFFIX,springermaterials.com
+DOMAIN-SUFFIX,springerprotocols.com
 DOMAIN-SUFFIX,nature.com
+DOMAIN-SUFFIX,natureasia.com
 DOMAIN-SUFFIX,biomedcentral.com
+DOMAIN-SUFFIX,palgrave.com
+# Wiley
 DOMAIN-SUFFIX,wiley.com
+DOMAIN-SUFFIX,cds.wiley.com
+DOMAIN-SUFFIX,wiley-vch.de
+DOMAIN-SUFFIX,blackwell-synergy.com
+DOMAIN-SUFFIX,blackwellreference.com
+DOMAIN-SUFFIX,agu.org
+# Taylor & Francis
 DOMAIN-SUFFIX,tandfonline.com
+DOMAIN-SUFFIX,taylorfrancis.com
+DOMAIN-SUFFIX,tandf.co.uk
+DOMAIN-SUFFIX,crcpress.com
+DOMAIN-SUFFIX,routledge.com
+# SAGE
 DOMAIN-SUFFIX,sagepub.com
+DOMAIN-SUFFIX,sagepub.co.uk
+DOMAIN-SUFFIX,sagepublications.com
+# Oxford / Cambridge / 大学出版社
 DOMAIN-SUFFIX,oup.com
+DOMAIN-SUFFIX,oxfordjournals.org
+DOMAIN-SUFFIX,oxfordreference.com
+DOMAIN-SUFFIX,oxfordscholarship.com
+DOMAIN-SUFFIX,oxfordartonline.com
+DOMAIN-SUFFIX,oxfordbibliographies.com
+DOMAIN-SUFFIX,oxfordmusiconline.com
 DOMAIN-SUFFIX,cambridge.org
-DOMAIN-SUFFIX,science.org
-DOMAIN-SUFFIX,cell.com
-DOMAIN-SUFFIX,nejm.org
-DOMAIN-SUFFIX,jamanetwork.com
-DOMAIN-SUFFIX,thelancet.com
-DOMAIN-SUFFIX,bmj.com
+DOMAIN-SUFFIX,direct.mit.edu
+DOMAIN-SUFFIX,journals.uchicago.edu
+DOMAIN-SUFFIX,press.uchicago.edu
+DOMAIN-SUFFIX,press.princeton.edu
+DOMAIN-SUFFIX,hup.harvard.edu
+DOMAIN-SUFFIX,dukeupress.edu
+DOMAIN-SUFFIX,muse.jhu.edu
+# 其他国际综合/人文社科出版社
+DOMAIN-SUFFIX,degruyter.com
+DOMAIN-SUFFIX,degruyterbrill.com
+DOMAIN-SUFFIX,brill.com
+DOMAIN-SUFFIX,emerald.com
+DOMAIN-SUFFIX,emeraldinsight.com
+DOMAIN-SUFFIX,inderscience.com
+DOMAIN-SUFFIX,inderscienceonline.com
+DOMAIN-SUFFIX,benthamscience.com
+DOMAIN-SUFFIX,ingentaconnect.com
+DOMAIN-SUFFIX,worldscientific.com
+DOMAIN-SUFFIX,mdpi.com
+DOMAIN-SUFFIX,frontiersin.org
+DOMAIN-SUFFIX,elifesciences.org
 DOMAIN-SUFFIX,plos.org
 DOMAIN-SUFFIX,pnas.org
+DOMAIN-SUFFIX,science.org
+DOMAIN-SUFFIX,sciencemag.org
+DOMAIN-SUFFIX,aaas.org
+DOMAIN-SUFFIX,cell.com
+DOMAIN-SUFFIX,thelancet.com
+DOMAIN-SUFFIX,nejm.org
+DOMAIN-SUFFIX,jamanetwork.com
+DOMAIN-SUFFIX,bmj.com
+DOMAIN-SUFFIX,annualreviews.org
+DOMAIN-SUFFIX,karger.com
+DOMAIN-SUFFIX,thieme.com
+DOMAIN-SUFFIX,thieme-connect.com
+DOMAIN-SUFFIX,liebertpub.com
+DOMAIN-SUFFIX,wolterskluwer.com
+DOMAIN-SUFFIX,lww.com
+DOMAIN-SUFFIX,uptodate.com
+DOMAIN-SUFFIX,copernicus.org
+DOMAIN-SUFFIX,openedition.org
+DOMAIN-SUFFIX,persee.fr
+DOMAIN-SUFFIX,hal.science
+DOMAIN-SUFFIX,csiro.au
 
-# ---- 学会与专业库 ----
+# ---- 学会与专业数据库（理工/计算机/化学/生物/心理）----
 DOMAIN-SUFFIX,ieee.org
 DOMAIN-SUFFIX,acm.org
 DOMAIN-SUFFIX,aip.org
@@ -50,78 +132,112 @@ DOMAIN-SUFFIX,asme.org
 DOMAIN-SUFFIX,ascelibrary.org
 DOMAIN-SUFFIX,astm.org
 DOMAIN-SUFFIX,ams.org
+DOMAIN-SUFFIX,siam.org
+DOMAIN-SUFFIX,aiaa.org
 DOMAIN-SUFFIX,acs.org
 DOMAIN-SUFFIX,rsc.org
+DOMAIN-SUFFIX,cas.org
 DOMAIN-SUFFIX,iop.org
+DOMAIN-SUFFIX,optica.org
+DOMAIN-SUFFIX,osapublishing.org
 DOMAIN-SUFFIX,spiedigitallibrary.org
+DOMAIN-SUFFIX,icevirtuallibrary.com
+DOMAIN-SUFFIX,scitation.org
+DOMAIN-SUFFIX,projecteuclid.org
+DOMAIN-SUFFIX,usenix.org
+DOMAIN-SUFFIX,aaai.org
+DOMAIN-SUFFIX,neurips.cc
+DOMAIN-SUFFIX,mlr.press
+DOMAIN-SUFFIX,aclanthology.org
+DOMAIN-SUFFIX,openreview.net
+DOMAIN-SUFFIX,thecvf.com
+DOMAIN-SUFFIX,asm.org
+DOMAIN-SUFFIX,jbc.org
+DOMAIN-SUFFIX,embopress.org
+DOMAIN-SUFFIX,ahajournals.org
+DOMAIN-SUFFIX,hematology.org
+DOMAIN-SUFFIX,aacrjournals.org
+DOMAIN-SUFFIX,ascopubs.org
+DOMAIN-SUFFIX,biologists.org
+DOMAIN-SUFFIX,cshlp.org
+DOMAIN-SUFFIX,rupress.org
+DOMAIN-SUFFIX,physiology.org
+DOMAIN-SUFFIX,faseb.org
+DOMAIN-SUFFIX,microbiologyresearch.org
+DOMAIN-SUFFIX,informs.org
+DOMAIN-SUFFIX,apa.org
+DOMAIN-SUFFIX,psychiatryonline.org
+DOMAIN-SUFFIX,guilford.com
 
-# ---- 医学与预印本 ----
+# ---- 医学与综合文献库（校园 IP 订阅常见）----
 DOMAIN-SUFFIX,ncbi.nlm.nih.gov
 DOMAIN-SUFFIX,nih.gov
 DOMAIN-SUFFIX,europepmc.org
 DOMAIN-SUFFIX,cochranelibrary.com
 DOMAIN-SUFFIX,clinicaltrials.gov
-DOMAIN-SUFFIX,arxiv.org
-DOMAIN-SUFFIX,biorxiv.org
-DOMAIN-SUFFIX,medrxiv.org
-
-# ---- 文献管理 ----
-DOMAIN-SUFFIX,zotero.org
-DOMAIN-SUFFIX,mendeley.com
-DOMAIN-SUFFIX,endnote.com
-DOMAIN-SUFFIX,overleaf.com
-
-# ---- 国内数据库（本就直连，列在此处便于统一管理）----
-DOMAIN-SUFFIX,cnki.net
-DOMAIN-SUFFIX,wanfangdata.com.cn
-DOMAIN-SUFFIX,cqvip.com
-DOMAIN-SUFFIX,aiaa.org
-DOMAIN-SUFFIX,annualreviews.org
-DOMAIN-SUFFIX,asm.org
-DOMAIN-SUFFIX,blackwell-synergy.com
-DOMAIN-SUFFIX,cabdirect.org
-DOMAIN-SUFFIX,cas.org
-DOMAIN-SUFFIX,csiro.au
-DOMAIN-SUFFIX,deepdyve.com
-DOMAIN-SUFFIX,ebscohost.com
-DOMAIN-SUFFIX,els-cdn.com
-DOMAIN-SUFFIX,emerald.com
-DOMAIN-SUFFIX,engineeringvillage.com
-DOMAIN-SUFFIX,icevirtuallibrary.com
-DOMAIN-SUFFIX,imf.org
-DOMAIN-SUFFIX,jbc.org
-DOMAIN-SUFFIX,jhu.edu
-DOMAIN-SUFFIX,jstor.org
-DOMAIN-SUFFIX,karger.com
-DOMAIN-SUFFIX,libguides.com
-DOMAIN-SUFFIX,madsrevolution.net
-DOMAIN-SUFFIX,mdpi.com
-DOMAIN-SUFFIX,mpg.de
-DOMAIN-SUFFIX,myilibrary.com
-DOMAIN-SUFFIX,oecd-ilibrary.org
-DOMAIN-SUFFIX,optica.org
-DOMAIN-SUFFIX,osapublishing.org
 DOMAIN-SUFFIX,ovid.com
-DOMAIN-SUFFIX,oxfordartonline.com
-DOMAIN-SUFFIX,oxfordbibliographies.com
-DOMAIN-SUFFIX,oxfordmusiconline.com
-DOMAIN-SUFFIX,pkulaw.com
+DOMAIN-SUFFIX,jstor.org
 DOMAIN-SUFFIX,proquest.com
+DOMAIN-SUFFIX,ebsco.com
+DOMAIN-SUFFIX,ebscohost.com
+DOMAIN-SUFFIX,gale.com
+DOMAIN-SUFFIX,galegroup.com
+DOMAIN-SUFFIX,cabdirect.org
+DOMAIN-SUFFIX,deepdyve.com
 DOMAIN-SUFFIX,readcube.com
-DOMAIN-SUFFIX,sci-hub.tw
-DOMAIN-SUFFIX,sciencemag.org
-DOMAIN-SUFFIX,scitation.org
-DOMAIN-SUFFIX,siam.org
-DOMAIN-SUFFIX,springerlink.com
-DOMAIN-SUFFIX,un.org
-DOMAIN-SUFFIX,uni-bielefeld.de
-DOMAIN-SUFFIX,wanfangdata.com
+DOMAIN-SUFFIX,libguides.com
+DOMAIN-SUFFIX,myilibrary.com
+
+# ---- 经管/法学/国际组织数据库 ----
+DOMAIN-SUFFIX,nber.org
+DOMAIN-SUFFIX,repec.org
+DOMAIN-SUFFIX,aeaweb.org
+DOMAIN-SUFFIX,statista.com
+DOMAIN-SUFFIX,ceicdata.com
+DOMAIN-SUFFIX,heinonline.org
+DOMAIN-SUFFIX,lexisnexis.com
 DOMAIN-SUFFIX,westlaw.com
 DOMAIN-SUFFIX,westlawchina.com
+DOMAIN-SUFFIX,imf.org
 DOMAIN-SUFFIX,worldbank.org
-DOMAIN-SUFFIX,worldscientific.com
+DOMAIN-SUFFIX,oecd.org
+DOMAIN-SUFFIX,oecd-ilibrary.org
+DOMAIN-SUFFIX,un.org
+DOMAIN-SUFFIX,uni-bielefeld.de
 
-# ---- 出版平台 CDN（实测会单独连接）----
-DOMAIN-SUFFIX,springernature.io
-DOMAIN-SUFFIX,sciencedirectassets.com
-DOMAIN-SUFFIX,cds.wiley.com
+# ---- 出版社通用托管与 PDF CDN（漏掉会导致 PDF 绕开校园网 IP）----
+DOMAIN-SUFFIX,silverchair.com
+DOMAIN-SUFFIX,silverchair-cdn.com
+DOMAIN-SUFFIX,atypon.com
+DOMAIN-SUFFIX,literatumonline.com
+DOMAIN-SUFFIX,highwire.org
+DOMAIN-SUFFIX,highwirepress.com
+
+# ---- 国内学术期刊与经管/法学数据库（统一归入学术分组便于管理）----
+DOMAIN-SUFFIX,cnki.net
+DOMAIN-SUFFIX,cnki.com.cn
+DOMAIN-SUFFIX,cnki.org
+DOMAIN-SUFFIX,wanfangdata.com.cn
+DOMAIN-SUFFIX,wanfangdata.com
+DOMAIN-SUFFIX,cqvip.com
+DOMAIN-SUFFIX,chaoxing.com
+DOMAIN-SUFFIX,duxiu.com
+DOMAIN-SUFFIX,sslibrary.com
+DOMAIN-SUFFIX,ncpssd.cn
+DOMAIN-SUFFIX,ncpssd.org
+DOMAIN-SUFFIX,sinomed.ac.cn
+DOMAIN-SUFFIX,nlc.cn
+DOMAIN-SUFFIX,nstl.gov.cn
+DOMAIN-SUFFIX,las.ac.cn
+DOMAIN-SUFFIX,istic.ac.cn
+DOMAIN-SUFFIX,sciengine.com
+DOMAIN-SUFFIX,scichina.com
+DOMAIN-SUFFIX,airitilibrary.com
+DOMAIN-SUFFIX,pkulaw.com
+DOMAIN-SUFFIX,wkinfo.com.cn
+DOMAIN-SUFFIX,chinalawinfo.com
+DOMAIN-SUFFIX,gtarsc.com
+DOMAIN-SUFFIX,wind.com.cn
+DOMAIN-SUFFIX,resset.cn
+DOMAIN-SUFFIX,epsnet.com.cn
+DOMAIN-SUFFIX,cnrds.com

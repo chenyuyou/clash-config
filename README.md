@@ -13,7 +13,8 @@
 |---|---|
 | **在校园网**（要用学校 IP 登录数据库） | **`sublinkx-campus.yaml`** |
 | **在校外 / 家里** | **`sublinkx-offcampus.yaml`** |
-| 直接导入客户端 / 自建托管 | `mihomo.yaml`（先填 `proxy-providers.SUB.url`） |
+| **3x-ui 全局路由规则 HTTPS URL** | **`3x-ui-rules.yaml`**（只含分组/规则集/规则，适配 3x-ui 注入机制） |
+| 直接导入客户端 / 自建托管 | `mihomo.yaml`（先填 `proxy-providers.SUB.url`，或多台 VPS 拆成多个 provider） |
 | **多台 VPS、多条订阅需要聚合 + 协议转换** | 两段式：sublinkX 用 `sublinkx-nodes-only.yaml` 只生成节点，`mihomo.yaml` 负责分组（见 §5.4） |
 
 > 两份 sublinkX 模板只有「学术期刊」分组的默认值不同：校园版直连，校外版走代理。其余完全一致。
@@ -25,7 +26,8 @@
 |---|---|---|
 | `sublinkx-campus.yaml` | **sublinkX 模板 · 校园网**：学术期刊默认直连 | 由 sublinkX 覆盖写入 `proxies` |
 | `sublinkx-offcampus.yaml` | **sublinkX 模板 · 校外**：学术期刊默认走代理 | 同上 |
-| `mihomo.yaml` | 独立订阅版（`proxy-providers` 拉取节点） | `proxy-providers` |
+| `3x-ui-rules.yaml` | **3x-ui 全局路由规则专用**：只含 `proxy-groups` / `rule-providers` / `rules` | 由 3x-ui 注入本机节点与 `PROXY` |
+| `mihomo.yaml` | 独立订阅版（`proxy-providers` 拉取节点，可配多个 VPS 源） | `proxy-providers` |
 | `rules/academic.txt` | 学术域名清单（100+ 条），由 rule-provider 拉取 | — |
 
 两份文件的分组、规则、DNS 设计完全一致，差异只在节点注入方式。
@@ -178,21 +180,23 @@ rules:
 
 按需保留 `直连`，不做全局开关：
 
-| 组 | 直连 | 说明 |
-|---|---|---|
-| Apple | ✅ 默认 | iCloud / App Store 等国内可达，默认直连；需要时切回美国节点 |
-| Microsoft / Steam / OneDrive | ✅ 可选 | 国内有 CDN，直连通常更快 |
-| 默认代理 / 漏网之鱼 | ✅ 可选 | 兜底逃生口 |
-| 学术期刊 | ✅ DIRECT | 校园版默认直连；校外版默认走代理 |
-| AI / YouTube / Google / GitHub / Telegram / TikTok / NETFLIX / Wallet | ❌ | 直连必然失败，避免误点 |
+| 组 | 默认策略 | 直连 | 说明 |
+|---|---|---|---|
+| Apple | **`DIRECT`** | ✅ 默认 | iCloud / App Store 等国内可达；Apple Intelligence 单独走 `AI` |
+| Microsoft / OneDrive | **`DIRECT`** | ✅ 默认 | 国内直连更省流量；Copilot 等 AI 规则已排在前面不受影响，需要时可手动切回代理 |
+| 学术期刊 | **`DIRECT`** | ✅ 默认 | 识别校园网 IP 登录数据库（`scholar.google.com` 已强制走 `Google`）；校外手动切回代理 |
+| Steam | `美国自动` / `⚡ 自动优选` | ✅ 可选 | `steam@cn` 下载本就直连，商店/社区默认走代理，避免打不开 |
+| 默认代理 / 漏网之鱼 | `美国自动` / `⚡ 自动优选` | ✅ 可选 | 兜底逃生口 |
+| AI / 银行服务 / 证券券商 / 支付金融 / 虚拟货币 | `美国故转`（`mihomo.yaml`） / `PROXY`（`3x-ui-rules.yaml`） | ❌ | 敏感账号避免因延迟抖动乱跳 IP |
+| YouTube / Google / GitHub / Telegram / TikTok / NETFLIX | `美国自动` / `⚡ 自动优选` | ❌ | 直连必然失败，避免误点 |
 
-原则：直连只在**手动选中**时生效。fallback 组节点全挂仍然是失败，不会自动落到直连，因此不存在静默泄露真实 IP 的问题。
+原则：直连只在**默认或手动选中**时生效。`fallback`（故障转移）组节点全挂仍然是失败，不会自动落到直连，因此不存在静默泄露真实 IP 的问题。
 
-### 5.2.1 默认策略：自动选最快可用
+### 5.2.1 自动 vs 手动策略
 
-服务组（AI、YouTube、默认代理等）的第一项是 `美国自动`（`url-test`），因此首次加载会选中**当前最快的健康节点**；`美国故转`（fallback）作为第二项，在自动组失效时兜底。
-
-实测（2026-12）：Hysteria2 的搬瓦工 GIA 节点 137 ms / 57 Mbps，另一台 408 ms / 14 Mbps；两个 VLESS 节点因线路 QoS 建连 1.5–1.8 s，自动组会自然跳过它们。
+- **`select`（手动）**：选定某个具体节点或 `DIRECT` 后**不会自动跳到其他 VPS**（节点挂了也不会自己换）；只有当你选中的选项本身是 `美国自动` / `美国故转` 这类子组时，才会跟着子组变化。
+- **`fallback`（故转 / 故障转移）**：固定优先用列表里第一个健康节点，只有它健康检查失败才切到下一个，平时不乱跳 IP，适合 AI、银行、券商、支付、虚拟货币。
+- **`url-test`（自动优选）**：按延迟挑选最快健康节点（`interval: 300`、`tolerance: 50`、`lazy: true`），适合日常海外应用与流媒体。
 
 ### 5.3 两种节点注入方式
 
@@ -375,6 +379,11 @@ curl -s -H 'Authorization: Bearer <secret>' http://127.0.0.1:9090/connections \
 
 ## 12. 变更记录
 
+- **2026-12-26**
+  - 新增 `3x-ui-rules.yaml`：适配 3x-ui「全局路由规则 HTTPS URL」（仅含 `proxy-groups` / `rule-providers` / `rules`）
+  - `mihomo.yaml` 与 `3x-ui-rules.yaml`：`Microsoft` / `OneDrive` / `Apple` / `学术期刊` 全部默认 `DIRECT`（保留手动切回代理选项）；吸收 Hrules 敏感账号场景拆分（`银行服务` / `证券券商` / `支付金融` / `虚拟货币`）与 `network_test` / `apple_intelligence_route` / AI 细化规则；敏感组默认稳定策略（`美国故转` / `PROXY`）
+  - `mihomo.yaml`：直连目标统一改为内置 `DIRECT`，移除未使用的 `延迟辅助` 与过时注释；`rule-providers` 补齐 `path` 与 `proxy`；`academic` 补入 `dns.nameserver-policy` 与 `fake-ip-filter`
+  - `scripts/validate.sh` 默认校验目标从 `config.yaml` 改为 `mihomo.yaml`
 - **2026-12-13**
   - 服务组默认改为 `美国自动`（url-test），自动选中最快的健康节点；`美国故转` 作为兜底
 - **2026-12-12**

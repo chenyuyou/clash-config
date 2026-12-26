@@ -1,0 +1,499 @@
+# =============================================================================
+# ✅ 3x-ui 专用：填入面板「设置 → 订阅 → Clash / Mihomo → 全局路由规则 HTTPS URL」
+#    https://raw.githubusercontent.com/chenyuyou/clash-config/main/3x-ui-rules.yaml
+#
+#    3x-ui 仅导入本文件的 proxy-groups / rule-providers / rules 三段，
+#    并保留面板自己生成的 VPN 节点与 PROXY 分组。
+#    因此不要在这里写 dns / sniffer / ipv6 / proxies / proxy-providers。
+#
+# ❌ 不要直接当完整订阅导入客户端（缺少 proxies 与 dns）。
+#    多台 VPS 聚合请使用 mihomo.yaml（配置多个 proxy-providers）。
+#
+# 策略说明：
+#  - Microsoft / OneDrive / Apple / 学术期刊：默认 DIRECT，可随时在面板切回代理
+#  - 敏感账号组（AI / 银行服务 / 证券券商 / 支付金融 / 虚拟货币）：默认 PROXY（手动锁定），
+#    也可切到 🛡️ 故障转移（主备不乱跳 IP）或 ⚡ 自动优选（最低延迟）
+#  - 日常海外应用与流媒体：默认 ⚡ 自动优选（interval: 300 / tolerance: 50 / lazy: true）
+# =============================================================================
+
+proxy-groups:
+  - name: ⚡ 自动优选
+    type: url-test
+    include-all: true
+    exclude-filter: ^DIRECT$|剩余|到期|有效期|官网|官方|traffic|remaining|expire|expiry|quota|bandwidth|website|homepage
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+    lazy: true
+  - name: 🛡️ 故障转移
+    type: fallback
+    include-all: true
+    exclude-filter: ^DIRECT$|剩余|到期|有效期|官网|官方|traffic|remaining|expire|expiry|quota|bandwidth|website|homepage
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    lazy: true
+  - name: 默认代理
+    type: select
+    proxies:
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+      - PROXY
+      - DIRECT
+    include-all-proxies: true
+  - name: AI
+    type: select
+    proxies:
+      - PROXY
+      - 🛡️ 故障转移
+      - ⚡ 自动优选
+    include-all-proxies: true
+  - name: 银行服务
+    type: select
+    proxies:
+      - PROXY
+      - 🛡️ 故障转移
+      - ⚡ 自动优选
+    include-all-proxies: true
+  - name: 证券券商
+    type: select
+    proxies:
+      - PROXY
+      - 🛡️ 故障转移
+      - ⚡ 自动优选
+    include-all-proxies: true
+  - name: 支付金融
+    type: select
+    proxies:
+      - PROXY
+      - 🛡️ 故障转移
+      - ⚡ 自动优选
+    include-all-proxies: true
+  - name: 虚拟货币
+    type: select
+    proxies:
+      - PROXY
+      - 🛡️ 故障转移
+      - ⚡ 自动优选
+    include-all-proxies: true
+  - name: YouTube
+    type: select
+    proxies:
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+      - PROXY
+    include-all-proxies: true
+  - name: Google
+    type: select
+    proxies:
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+      - PROXY
+    include-all-proxies: true
+  - name: GitHub
+    type: select
+    proxies:
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+      - PROXY
+    include-all-proxies: true
+  - name: Telegram
+    type: select
+    proxies:
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+      - PROXY
+    include-all-proxies: true
+  - name: TikTok
+    type: select
+    proxies:
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+      - PROXY
+    include-all-proxies: true
+  - name: NETFLIX
+    type: select
+    proxies:
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+      - PROXY
+    include-all-proxies: true
+  - name: Steam
+    type: select
+    proxies:
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+      - PROXY
+      - DIRECT
+    include-all-proxies: true
+  - name: Microsoft
+    type: select
+    proxies:
+      - DIRECT
+      - PROXY
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+    include-all-proxies: true
+  - name: OneDrive
+    type: select
+    proxies:
+      - DIRECT
+      - PROXY
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+    include-all-proxies: true
+  - name: Apple
+    type: select
+    proxies:
+      - DIRECT
+      - PROXY
+      - ⚡ 自动优选
+      - 🛡️ 故障转移
+    include-all-proxies: true
+  - name: 学术期刊
+    type: select
+    proxies:
+      - DIRECT
+      - 默认代理
+      - PROXY
+      - 🛡️ 故障转移
+      - ⚡ 自动优选
+    include-all-proxies: true
+  - name: 漏网之鱼
+    type: select
+    proxies:
+      - ⚡ 自动优选
+      - 默认代理
+      - 🛡️ 故障转移
+      - PROXY
+      - DIRECT
+    include-all-proxies: true
+
+rule-providers:
+  academic:
+    type: http
+    interval: 1800
+    behavior: classical
+    format: text
+    url: https://raw.githubusercontent.com/chenyuyou/clash-config/main/rules/academic.txt
+    path: ./rules/academic.txt
+    proxy: PROXY
+  hrules_network_test:
+    type: http
+    interval: 21600
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/hcloudlab/Hrules/main/mihomo/scenes/network_test.yaml
+    path: ./rules/hrules_network_test.yaml
+    proxy: PROXY
+  hrules_sensitive_ai:
+    type: http
+    interval: 21600
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/hcloudlab/Hrules/main/mihomo/scenes/sensitive_ai.yaml
+    path: ./rules/hrules_sensitive_ai.yaml
+    proxy: PROXY
+  hrules_general_ai:
+    type: http
+    interval: 21600
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/hcloudlab/Hrules/main/mihomo/scenes/general_ai.yaml
+    path: ./rules/hrules_general_ai.yaml
+    proxy: PROXY
+  hrules_apple_intelligence:
+    type: http
+    interval: 21600
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/hcloudlab/Hrules/main/mihomo/scenes/apple_intelligence_route.yaml
+    path: ./rules/hrules_apple_intelligence.yaml
+    proxy: PROXY
+  hrules_crypto_account:
+    type: http
+    interval: 21600
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/hcloudlab/Hrules/main/mihomo/scenes/crypto_account.yaml
+    path: ./rules/hrules_crypto_account.yaml
+    proxy: PROXY
+  hrules_us_banking:
+    type: http
+    interval: 21600
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/hcloudlab/Hrules/main/mihomo/scenes/us_banking_account.yaml
+    path: ./rules/hrules_us_banking.yaml
+    proxy: PROXY
+  hrules_brokerage:
+    type: http
+    interval: 21600
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/hcloudlab/Hrules/main/mihomo/scenes/brokerage_account.yaml
+    path: ./rules/hrules_brokerage.yaml
+    proxy: PROXY
+  hrules_financial_account:
+    type: http
+    interval: 21600
+    behavior: classical
+    format: yaml
+    url: https://raw.githubusercontent.com/hcloudlab/Hrules/main/mihomo/scenes/financial_account.yaml
+    path: ./rules/hrules_financial_account.yaml
+    proxy: PROXY
+  private_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/private.mrs
+    path: ./rules/private.mrs
+    proxy: PROXY
+  ai_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/category-ai-!cn.mrs
+    path: ./rules/ai.mrs
+    proxy: PROXY
+  youtube_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/youtube.mrs
+    path: ./rules/youtube.mrs
+    proxy: PROXY
+  google_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/google.mrs
+    path: ./rules/google.mrs
+    proxy: PROXY
+  github_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/github.mrs
+    path: ./rules/github.mrs
+    proxy: PROXY
+  onedrive_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/onedrive.mrs
+    path: ./rules/onedrive.mrs
+    proxy: PROXY
+  microsoftcn_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/microsoft@cn.mrs
+    path: ./rules/microsoft@cn.mrs
+    proxy: PROXY
+  microsoft_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/microsoft.mrs
+    path: ./rules/microsoft.mrs
+    proxy: PROXY
+  applecn_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/apple@cn.mrs
+    path: ./rules/apple@cn.mrs
+    proxy: PROXY
+  apple_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/apple.mrs
+    path: ./rules/apple.mrs
+    proxy: PROXY
+  telegram_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/telegram.mrs
+    path: ./rules/telegram.mrs
+    proxy: PROXY
+  tiktok_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/tiktok.mrs
+    path: ./rules/tiktok.mrs
+    proxy: PROXY
+  netflix_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/netflix.mrs
+    path: ./rules/netflix.mrs
+    proxy: PROXY
+  paypal_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/paypal.mrs
+    path: ./rules/paypal.mrs
+    proxy: PROXY
+  binance_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/binance.mrs
+    path: ./rules/binance.mrs
+    proxy: PROXY
+  okx_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/okx.mrs
+    path: ./rules/okx.mrs
+    proxy: PROXY
+  usd_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/category-cryptocurrency.mrs
+    path: ./rules/cryptocurrency.mrs
+    proxy: PROXY
+  steamcn_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/steam@cn.mrs
+    path: ./rules/steam@cn.mrs
+    proxy: PROXY
+  steam_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/steam.mrs
+    path: ./rules/steam.mrs
+    proxy: PROXY
+  cn!_domain:
+    type: http
+    interval: 86400
+    behavior: domain
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geosite/geolocation-!cn.mrs
+    path: ./rules/geolocation-!cn.mrs
+    proxy: PROXY
+  google_ip:
+    type: http
+    interval: 86400
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/google.mrs
+    path: ./rules/google_ip.mrs
+    proxy: PROXY
+  apple_ip:
+    type: http
+    interval: 86400
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo-lite/geoip/apple.mrs
+    path: ./rules/apple_ip.mrs
+    proxy: PROXY
+  telegram_ip:
+    type: http
+    interval: 86400
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/telegram.mrs
+    path: ./rules/telegram_ip.mrs
+    proxy: PROXY
+  netflix_ip:
+    type: http
+    interval: 86400
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/netflix.mrs
+    path: ./rules/netflix_ip.mrs
+    proxy: PROXY
+  cn_ip:
+    type: http
+    interval: 86400
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/cn.mrs
+    path: ./rules/cn_ip.mrs
+    proxy: PROXY
+  private_ip:
+    type: http
+    interval: 86400
+    behavior: ipcidr
+    format: mrs
+    url: https://github.com/MetaCubeX/meta-rules-dat/raw/refs/heads/meta/geo/geoip/private.mrs
+    path: ./rules/private_ip.mrs
+    proxy: PROXY
+
+rules:
+  - AND,((RULE-SET,cn!_domain),(DST-PORT,443),(NETWORK,UDP)),REJECT
+  - RULE-SET,private_ip,DIRECT,no-resolve
+  - RULE-SET,private_domain,DIRECT
+  # ---- 敏感 AI / IP 检测 / Apple Intelligence（排在 Microsoft/Apple 之前）----
+  - RULE-SET,hrules_network_test,AI
+  - RULE-SET,hrules_sensitive_ai,AI
+  - RULE-SET,hrules_general_ai,AI
+  - RULE-SET,hrules_apple_intelligence,AI
+  - RULE-SET,ai_domain,AI
+  # ---- 金融与虚拟货币 ----
+  - RULE-SET,hrules_crypto_account,虚拟货币
+  - RULE-SET,binance_domain,虚拟货币
+  - RULE-SET,okx_domain,虚拟货币
+  - RULE-SET,usd_domain,虚拟货币
+  - RULE-SET,hrules_us_banking,银行服务
+  - RULE-SET,hrules_brokerage,证券券商
+  - RULE-SET,hrules_financial_account,支付金融
+  - RULE-SET,paypal_domain,支付金融
+  # ---- 日常海外应用与流媒体 ----
+  - RULE-SET,youtube_domain,YouTube
+  - RULE-SET,google_domain,Google
+  - RULE-SET,github_domain,GitHub
+  - RULE-SET,telegram_domain,Telegram
+  - RULE-SET,tiktok_domain,TikTok
+  - RULE-SET,netflix_domain,NETFLIX
+  # ---- 默认直连服务（需要时可在面板手动切回代理）----
+  - RULE-SET,onedrive_domain,OneDrive
+  - RULE-SET,microsoftcn_domain,DIRECT
+  - RULE-SET,microsoft_domain,Microsoft
+  - RULE-SET,applecn_domain,DIRECT
+  - RULE-SET,apple_domain,Apple
+  - RULE-SET,steamcn_domain,DIRECT
+  - RULE-SET,steam_domain,Steam
+  # ---- 学术期刊：域名清单在 rules/academic.txt（Google Scholar 优先走代理）----
+  - DOMAIN-SUFFIX,scholar.google.com,Google
+  - RULE-SET,academic,学术期刊
+  # ---- 兜底域名与 IP ----
+  - RULE-SET,cn!_domain,默认代理
+  - RULE-SET,google_ip,Google
+  - RULE-SET,apple_ip,Apple
+  - RULE-SET,telegram_ip,Telegram
+  - RULE-SET,netflix_ip,NETFLIX
+  - RULE-SET,cn_ip,DIRECT
+  - IP-CIDR6,fc00::/7,DIRECT,no-resolve
+  - IP-CIDR6,::/0,REJECT,no-resolve
+  - MATCH,漏网之鱼

@@ -7,7 +7,7 @@
 set -uo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "$0")" && pwd)"
-CONF="${1:-$SCRIPT_DIR/../config.yaml}"
+CONF="${1:-$SCRIPT_DIR/../mihomo.yaml}"
 FAIL=0
 
 echo "校验文件: $CONF"
